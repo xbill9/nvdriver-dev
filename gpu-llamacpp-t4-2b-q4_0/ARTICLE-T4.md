@@ -21,7 +21,7 @@ https://github.com/xbill9/nvdriver-dev
 
 **It serves Gemma 4 at the same speed as NVIDIA's driver.** The server ran within 0.2% without the drafter and within 0.4% with it.
 
-**The replies are identical.** All 48 compared replies match between the two drivers, 12 in each of four parts.
+**The replies are identical.** All 24 compared replies from nvdriver match NVIDIA's: six prompts, with and without the drafter, in two runs.
 
 ---
 
@@ -112,7 +112,7 @@ The installed NVIDIA driver stays as it is.
 
 #### 🔎 Tip: Two vCPUs Make a Slow Compiler
 
-llama.cpp took 58 minutes to build on the `n1-standard-2`. A larger N1 machine type for the build, changed back afterwards, is one way to shorten it.
+llama.cpp took about an hour to build on the `n1-standard-2`. A larger N1 machine type for the build, changed back afterwards, is one way to shorten it.
 
 ---
 
@@ -183,7 +183,7 @@ Gemma 4 uses 2,798 MiB of the card's memory, or 2,878 MiB with the drafter.
 scripts/ab.sh
 ```
 
-The order is NVIDIA, nvdriver, NVIDIA, nvdriver, in one boot, with the same kernel, card, model and llama.cpp programs. The server test sends six prompts, one at a time, three times each, for 256-token replies at temperature 0. Its speed is the median per prompt, averaged over the six with a geometric mean.
+The order is NVIDIA, nvdriver, NVIDIA, nvdriver, in one boot, with the same kernel, card, model and llama.cpp programs. The server test sends six prompts, one at a time, three times each, for replies of up to 256 tokens at temperature 0. Its speed is the median per prompt, averaged over the six with a geometric mean.
 
 Average of the two runs per driver, in tokens per second:
 
@@ -194,9 +194,9 @@ Average of the two runs per driver, in tokens per second:
 | `llama-bench`, generating 128 tokens | 115.7 | 115.0 | -0.6% |
 | `llama-bench`, reading a 512-token prompt | 3,604.9 | 3,527.0 | -2.2% |
 
-Two runs on the same driver differ by up to about 1%, so the first three rows are level. The prompt row varies more: its five repeats spread by 129 to 303 tokens per second in each run, and the gap between the drivers is 78.
+Two runs on the same driver differ by up to about 1%, so the first three rows are level. The prompt row is lower because of the first of its five repeats, which is slower on both drivers and slowest on nvdriver. Over the other four repeats the gap is 0.6%.
 
-At temperature 0 the same setup should give the same text every time. Each part's 12 compared replies match the other three parts exactly, and the kernel log shows no GPU errors on either driver.
+At temperature 0 the same setup should give the same text every time. The third reply to each prompt was compared, and all 24 from nvdriver match NVIDIA's exactly. The kernel log shows no GPU errors on either driver.
 
 ---
 
@@ -270,13 +270,13 @@ The goal of this article was to run a Rust GPU driver on a Google Cloud T4 and s
 
 - 🟢 nvdriver v0.5.0 loaded on the T4 and passed the CUDA check with 0 mismatches.
 - 🟢 Gemma 4 E2B served at 125.6 tokens per second with the drafter, against 126.0 on NVIDIA's driver.
-- 🟢 All 48 compared replies were identical between the drivers.
+- 🟢 All 24 compared replies from nvdriver were identical to NVIDIA's.
 - 🟢 Switching between the drivers worked both ways without a reboot.
 - ⚠️ The drafter changes the text of most replies on the T4, on both drivers.
-- ⚠️ llama.cpp took 58 minutes to build on 2 vCPUs.
+- ⚠️ llama.cpp took about an hour to build on 2 vCPUs.
 - ❌ E2 machines cannot take a GPU. Use N1 for the T4.
 
-Scope: one Tesla T4 in one `n1-standard-2` VM in `us-west2`, one request at a time, two runs per driver on 2027-01-01. The card started some tests between 51 and 56 °C, above the 50 °C target. Long prompts, several requests at once, and hours of continuous serving were not tested. The repository's `make create`, which makes a new VM, was not run.
+Scope: one Tesla T4 in one `n1-standard-2` VM in `us-west2`, one request at a time, two runs per driver on 2027-01-01. The card started 9 of the 12 tests between 51 and 56 °C, above the 50 °C target. Long prompts, several requests at once, and hours of continuous serving were not tested. The repository's `make create`, which makes a new VM, was not run.
 
 The strategy for running an independent GPU driver on a cloud T4 was validated with an incremental step by step approach.
 

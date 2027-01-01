@@ -8,7 +8,10 @@ RTX 3050 plain: NVIDIA 110.5 nvdriver 110.6; T4 / RTX 3050 on nvdriver 0.96
 RTX 3050 draft: NVIDIA 151.5 nvdriver 151.6; T4 / RTX 3050 on nvdriver 0.83
 drafter gain on the RTX 3050, NVIDIA: 1.37x, nvdriver: 1.37x
 512-token prompt, standard deviation over 5 repeats, tok/s: {'1-stock': 178, '2-rs': 303, '3-stock': 129, '4-rs': 251}
+512-token prompt, first repeat: NVIDIA 3331.8, nvdriver 3031.8, -9.0%
+512-token prompt, other four repeats: NVIDIA 3673.2, nvdriver 3650.9, -0.6%
+tests started above 50 C: 9 of 12, 51 to 56 C
 prompts whose reply is the same with and without the drafter: 1 of 6, different: 5
-replies identical across all four parts: True ; replies compared per part: 12 (the third repeat of 6 prompts, with and without the drafter), 48 over 4 parts
+replies identical across all four parts: True ; replies compared per part: 12 (the third repeat of 6 prompts, with and without the drafter), 48 over 4 parts, 24 of them from nvdriver
 llama.cpp build: 58 minutes
 drafted 253, accepted 127, 50%

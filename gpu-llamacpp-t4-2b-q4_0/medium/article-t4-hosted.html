@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>A Rust GPU Driver on a Google Cloud T4: Gemma 4 at the Speed of NVIDIA's Own</title>
+  <meta name="description" content="nvdriver, a clean-room Rust kernel driver, runs on a Tesla T4 in a Compute Engine VM and serves Gemma 4 E2B within 0.4% of NVIDIA&#x27;s driver, with identical replies." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>nvdriver (<code>nvidia_rs.ko</code>) is a clean-room, open-source
+Linux kernel driver for NVIDIA GPUs, written in Rust. Earlier articles
+in this series ran it on an RTX 3050 desktop card. Here it runs in the
+cloud, on a Tesla T4 attached to a Google Cloud virtual machine.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/nvdriver-dev/main/gpu-llamacpp-t4-2b-q4_0/medium/img/devto-cover.29331edc.jpg" alt="A Rust GPU Driver on a Google Cloud T4: Gemma 4 at the Speed of NVIDIA&#x27;s Own" /></figure>
+<p>This article provides a step by step guide to attaching a T4 to a
+Compute Engine VM, loading nvdriver on it, serving Gemma 4 E2B with
+llama.cpp, and comparing the result with NVIDIA's own driver on the same
+card.</p>
+<p><a
+href="https://github.com/xbill9/nvdriver-dev">https://github.com/xbill9/nvdriver-dev</a></p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>nvdriver runs on a Google Cloud T4.</strong> Release v0.5.0
+starts the card's firmware, runs NVIDIA's own <code>nvidia-smi</code>,
+and passes a CUDA check with 0 wrong results out of 16,777,216.
+nvdriver's Turing guide lists the Tesla T4 as "bring-up only".</p>
+<p><strong>It serves Gemma 4 at the same speed as NVIDIA's
+driver.</strong> The server ran within 0.2% without the drafter and
+within 0.4% with it.</p>
+<p><strong>The replies are identical.</strong> All 24 compared replies
+from nvdriver match NVIDIA's: six prompts, with and without the drafter,
+in two runs.</p>
+<hr />
+<h4 id="what-runs-where">What Runs Where?</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-dev/main/gpu-llamacpp-t4-2b-q4_0/medium/img/article-t4-table-1.png"
+alt="Table: VM, GPU, NVIDIA&#39;s driver, Rust driver" /></p>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>A Google Cloud project with T4 quota, and <code>gcloud</code> signed
+in</li>
+<li>A Debian 13 VM with NVIDIA's driver and NVIDIA's CUDA package
+repository set up, and Secure Boot off</li>
+<li>About 12 GB of free disk on the VM for the builds and the model</li>
+<li>A snapshot of the VM's disk, since a kernel driver under test can
+hang the machine</li>
+</ul>
+<hr />
+<h4 id="step-1--attach-a-t4-to-the-vm">Step 1 — Attach a T4 to the
+VM</h4>
+<p>Clone the repository, and set the VM name, zone and machine type in
+<code>rig.env</code>:</p>
+<pre class="bash"><code>git clone https://github.com/xbill9/nvdriver-dev
+cd nvdriver-dev/gpu-llamacpp-t4-2b-q4_0
+make stop
+make attach</code></pre>
+<p><code>make attach</code> changes the machine type, sets the
+maintenance policy, and adds the GPU, in that order. It ends with the
+VM's state:</p>
+<pre class="plaintext"><code>debian13b   TERMINATED  n1-standard-2   TERMINATE   nvidia-tesla-t4</code></pre>
+<p>The first <code>TERMINATED</code> means the VM is stopped. The second
+<code>TERMINATE</code> is the maintenance policy a GPU needs.</p>
+<hr />
+<h4 id="mag_right-tip-e2-machines-cannot-take-a-gpu">🔎 Tip: E2 Machines
+Cannot Take a GPU</h4>
+<p>Setting the maintenance policy on an E2 machine gives this error:</p>
+<pre class="plaintext"><code>e2 instances do not support onHostMaintenance=TERMINATE unless they are preemptible.</code></pre>
+<p>The T4 attaches to N1 machines. Change the machine type first, and
+the other two settings are accepted.</p>
+<hr />
+<h4 id="step-2--log-in-once">Step 2 — Log In Once</h4>
+<pre class="bash"><code>make start
+make login
+make guard</code></pre>
+<p><code>make login</code> opens one SSH connection that the other
+commands share for 4 hours. On a VM with OS Login two-factor turned on,
+that means one prompt for the whole session. <code>make guard</code>
+schedules the VM to power off after 4 hours.</p>
+<hr />
+<h4 id="step-3--build-everything">Step 3 — Build Everything</h4>
+<pre class="bash"><code>make remote-setup</code></pre>
+<p>This runs <code>setup.sh</code> on the VM, which:</p>
+<ul>
+<li>builds <code>nvidia_rs.ko</code> with a Rust toolchain in a folder
+of its own</li>
+<li>unpacks NVIDIA's 580.178.04 libraries beside the installed
+driver</li>
+<li>copies one firmware file, <code>gsp_tu10x.bin</code>, to
+<code>/lib/firmware/nvidia/580.178.04</code></li>
+<li>installs the CUDA 13.4 compiler and builds llama.cpp for the T4
+(<code>sm_75</code>)</li>
+<li>downloads the two Gemma 4 files and checks their SHA-256</li>
+</ul>
+<p>The installed NVIDIA driver stays as it is.</p>
+<hr />
+<h4 id="mag_right-tip-two-vcpus-make-a-slow-compiler">🔎 Tip: Two vCPUs
+Make a Slow Compiler</h4>
+<p>llama.cpp took about an hour to build on the
+<code>n1-standard-2</code>. A larger N1 machine type for the build,
+changed back afterwards, is one way to shorten it.</p>
+<hr />
+<h4 id="step-4--load-the-rust-driver">Step 4 — Load the Rust Driver</h4>
+<p>Open a shell on the VM over the shared connection:</p>
+<pre class="bash"><code>scripts/vm.sh run</code></pre>
+<p>Then, on the VM:</p>
+<pre class="bash"><code>cd ~/rig
+scripts/switch.sh rs
+scripts/check.sh</code></pre>
+<p><code>switch.sh</code> pauses the two services that keep the card
+open (<code>nvidia-persistenced</code> and the Ops Agent collector),
+unloads NVIDIA's modules, and loads nvdriver. <code>check.sh</code> runs
+<code>nvidia-smi</code> and a CUDA program that verifies every
+result:</p>
+<pre class="plaintext"><code>0000:00:04.0 driver: nvidia_rs
+driver module: nvidia_rs
+name, driver_version, pstate, clocks.max.sm [MHz], clocks.max.memory [MHz], power.limit [W], memory.total [MiB]
+Tesla T4, 580.178.04, P0, 1590 MHz, 5001 MHz, 70.00 W, 15360 MiB
+driver API 13000, Tesla T4, 14911 MiB, sm_75
+vadd 16777216 floats: 0.768 ms/launch, 262.3 GB/s effective
+checked 16777216 results, mismatches: 0
+kernel log: no GPU errors</code></pre>
+<p>The version shown is 580.178.04 because those are the libraries
+nvdriver speaks to on this generation of card.</p>
+<hr />
+<h4 id="step-5--serve-gemma-4">Step 5 — Serve Gemma 4</h4>
+<pre class="bash"><code>scripts/serve.sh --draft</code></pre>
+<p>The server listens on the VM only:</p>
+<pre class="plaintext"><code>llama_server: model loaded
+llama_server: listening on http://127.0.0.1:8099</code></pre>
+<p>From a second shell on the VM, opened the same way:</p>
+<pre class="bash"><code>curl -s http://127.0.0.1:8099/v1/chat/completions -H &#39;Content-Type: application/json&#39; -d &#39;{
+  &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;List the planets of the solar system with one fact about each.&quot;}],
+  &quot;max_tokens&quot;: 256, &quot;temperature&quot;: 0}&#39; \
+  | python3 -c &quot;import json,sys; print(json.load(sys.stdin)[&#39;choices&#39;][0][&#39;message&#39;][&#39;content&#39;])&quot;</code></pre>
+<p>The reply begins:</p>
+<pre class="plaintext"><code>Here are the planets of our solar system, in order from the Sun, along with one interesting fact about each:
+ 
+**1. Mercury**
+* **Fact:** Mercury has the most extreme temperature variations in the solar system, with scorching hot days and freezing cold nights because it has almost no atmosphere to trap heat.</code></pre>
+<p>Gemma 4 uses 2,798 MiB of the card's memory, or 2,878 MiB with the
+drafter.</p>
+<hr />
+<h4 id="step-6--compare-the-two-drivers">Step 6 — Compare the Two
+Drivers</h4>
+<p>Stop the server with Ctrl+C first, since the drivers can only be
+switched while no program is using the card. Then:</p>
+<pre class="bash"><code>scripts/ab.sh</code></pre>
+<p>The order is NVIDIA, nvdriver, NVIDIA, nvdriver, in one boot, with
+the same kernel, card, model and llama.cpp programs. The server test
+sends six prompts, one at a time, three times each, for replies of up to
+256 tokens at temperature 0. Its speed is the median per prompt,
+averaged over the six with a geometric mean.</p>
+<p>Average of the two runs per driver, in tokens per second:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-dev/main/gpu-llamacpp-t4-2b-q4_0/medium/img/article-t4-table-2.png"
+alt="Table: NVIDIA 615.71.09, nvdriver v0.5.0, difference" /></p>
+<p>Two runs on the same driver differ by up to about 1%, so the first
+three rows are level. The prompt row is lower because of the first of
+its five repeats, which is slower on both drivers and slowest on
+nvdriver. Over the other four repeats the gap is 0.6%.</p>
+<p>At temperature 0 the same setup should give the same text every time.
+The third reply to each prompt was compared, and all 24 from nvdriver
+match NVIDIA's exactly. The kernel log shows no GPU errors on either
+driver.</p>
+<hr />
+<h4 id="step-7--find-the-limit">Step 7 — Find the Limit</h4>
+<p><code>nvidia-smi</code> logged clocks and power once a second through
+each run. These are medians while the card was working:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-dev/main/gpu-llamacpp-t4-2b-q4_0/medium/img/article-t4-table-3.png"
+alt="Table: run, core clock, power, hottest" /></p>
+<p>The T4 is a 70 W card, and both drivers hold it just under that. The
+core stays well below its 1,590 MHz maximum, which points to power as
+the limit on both.</p>
+<hr />
+<h4 id="mag_right-tip-the-drafter-changes-the-text-on-the-t4">🔎 Tip:
+The Drafter Changes the Text on the T4</h4>
+<p>The drafter guesses tokens ahead and the model checks them. On this
+card, 5 of the 6 prompts get a different reply with the drafter on than
+with it off. The change is the same on both drivers, so it belongs to
+the llama.cpp and T4 combination. Compare replies only between runs with
+the same setting.</p>
+<hr />
+<h4 id="step-8--go-back-to-nvidias-driver">Step 8 — Go Back to NVIDIA's
+Driver</h4>
+<pre class="bash"><code>scripts/switch.sh stock
+0000:00:04.0 driver: nvidia</code></pre>
+<p>No reboot is needed, and the paused services start again. nvdriver is
+never installed, so a reboot also returns to NVIDIA's driver. Then copy
+the results back and stop the VM, from your own machine:</p>
+<pre class="bash"><code>make pull
+make stop</code></pre>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p>The RTX 3050 from the earlier articles ran the same llama.cpp commit,
+model files and prompts. Server speed on nvdriver, in tokens per
+second:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-dev/main/gpu-llamacpp-t4-2b-q4_0/medium/img/article-t4-table-4.png"
+alt="Table: RTX 3050, 120 W, Tesla T4, 70 W, T4 / RTX 3050" /></p>
+<p>Without the drafter, the T4 is 4% behind the desktop card at a lower
+power limit. The drafter helps less on the T4. The two machines also
+differ in CPU, kernel and nvdriver release.</p>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p>For speed, either one. The two drivers are level on this T4.</p>
+<p>NVIDIA's driver is the choice for a VM that has to serve every day.
+It is the supported one, and it was already on the machine.</p>
+<p>nvdriver suits anyone who wants a GPU driver they can read, build and
+change. A cloud VM is a good place to try it: the disk can be restored
+from a snapshot, and the GPU can be detached when the test is done.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to run a Rust GPU driver on a Google
+Cloud T4 and serve Gemma 4 with it. The key to the solution was keeping
+NVIDIA's 580.178.04 libraries and firmware beside the installed driver,
+so that one card could move between both drivers in the same boot. The
+results were:</p>
+<ul>
+<li>🟢 nvdriver v0.5.0 loaded on the T4 and passed the CUDA check with 0
+mismatches.</li>
+<li>🟢 Gemma 4 E2B served at 125.6 tokens per second with the drafter,
+against 126.0 on NVIDIA's driver.</li>
+<li>🟢 All 24 compared replies from nvdriver were identical to
+NVIDIA's.</li>
+<li>🟢 Switching between the drivers worked both ways without a
+reboot.</li>
+<li>⚠️ The drafter changes the text of most replies on the T4, on both
+drivers.</li>
+<li>⚠️ llama.cpp took about an hour to build on 2 vCPUs.</li>
+<li>❌ E2 machines cannot take a GPU. Use N1 for the T4.</li>
+</ul>
+<p>Scope: one Tesla T4 in one <code>n1-standard-2</code> VM in
+<code>us-west2</code>, one request at a time, two runs per driver on
+2027-01-01. The card started 9 of the 12 tests between 51 and 56 °C,
+above the 50 °C target. Long prompts, several requests at once, and
+hours of continuous serving were not tested. The repository's
+<code>make create</code>, which makes a new VM, was not run.</p>
+<p>The strategy for running an independent GPU driver on a cloud T4 was
+validated with an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a
+href="https://github.com/xbill9/nvdriver-dev/tree/main/gpu-llamacpp-t4-2b-q4_0">The
+T4 rig on GitHub</a></li>
+<li><a
+href="https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh">Build
+a Rust GPU Driver and Serve Gemma 4 on an RTX 3050</a></li>
+<li><a
+href="https://dev.to/gde/a-rust-gpu-driver-against-nvidias-own-gemma-4-on-an-rtx-3050-side-by-side-57lj">A
+Rust GPU Driver Against NVIDIA's Own on an RTX 3050</a></li>
+<li><a href="https://github.com/nvdriver/nvdriver">nvdriver on
+GitHub</a></li>
+<li><a
+href="https://github.com/nvdriver/nvdriver/blob/v0.5.0/docs/TURING_GUIDE.md">nvdriver
+Turing guide</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf">Exact
+Q4_0 GGUF of Gemma 4 E2B</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf">Exact
+Q4_0 drafter for Gemma 4 E2B</a></li>
+</ul>
+</body>
+</html>

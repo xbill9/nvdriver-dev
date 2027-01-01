@@ -1,0 +1,44 @@
+# cloud/ scripts at 72a460d on the T4 VM, from a fresh clone; llama.cpp, its CUDA compiler and the models were already on the VM
+/home/user/rig
+## switch rs
+0000:00:04.0 driver: nvidia_rs
+## check
+driver module: nvidia_rs
+name, driver_version, pstate, clocks.max.sm [MHz], clocks.max.memory [MHz], power.limit [W], memory.total [MiB]
+Tesla T4, 580.178.04, P0, 1590 MHz, 5001 MHz, 70.00 W, 15360 MiB
+driver API 13000, Tesla T4, 14911 MiB, sm_75
+vadd 16777216 floats: 0.768 ms/launch, 262.3 GB/s effective
+checked 16777216 results, mismatches: 0
+kernel log: no GPU errors
+## serve
+0.04.673.616 I srv  llama_server: model loaded
+0.04.673.649 I srv  llama_server: listening on http://127.0.0.1:8099
+Here are the planets of our solar system, in order from the Sun, along with one interesting fact about each:
+
+**1. Mercury**
+* **Fact:** Mercury has the most extreme temperature variations in the solar system, with scorching hot days and freezing cold nights because it has almost no atmosphere to trap heat.
+
+**2. Venus**
+* **Fac
+sha 63af86a27cac (A/B drafter reply: 63af86a27cac)
+tok/s 126.7 tokens 256
+## switch while serving (expect refusal)
+    PID USER     COMMAND
+   2981 user /home/user/llama.cpp/build/bin/llama-server -m /home/user/models/gemma-4-E2B-it-q4_0-exact.gguf --host 127.0.0.1 --port 8099 -ngl 99 -c 8192 -fa 1 --parallel 1 --reasoning off -ot per_layer_token_embd\.weight=CUDA0 -md /home/user/models/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf --spec-type draft-mtp -ngld all --spec-draft-n-max 2
+rc=1
+error: the programs above are using the GPU
+0000:00:04.0 driver: nvidia_rs
+## stop server
+server rc=0
+## switch stock
+0000:00:04.0 driver: nvidia
+driver module: nvidia
+name, driver_version, pstate, clocks.max.sm [MHz], clocks.max.memory [MHz], power.limit [W], memory.total [MiB]
+Tesla T4, 615.71.09, P0, 1590 MHz, 5001 MHz, 70.00 W, 15360 MiB
+driver API 13040, Tesla T4, 14927 MiB, sm_75
+vadd 16777216 floats: 0.767 ms/launch, 262.4 GB/s effective
+checked 16777216 results, mismatches: 0
+kernel log: no GPU errors
+active
+active
+Dual MIT/GPL

@@ -1,0 +1,65 @@
+scripts/vm.sh push
+scripts/vm.sh run 'cd ~/rig && scripts/setup.sh'
+== deps
+Get:1 file:/etc/apt/mirrors/debian.list Mirrorlist [30 B]
+Get:2 file:/etc/apt/mirrors/debian-security.list Mirrorlist [39 B]
+Hit:3 https://deb.debian.org/debian trixie InRelease
+Hit:7 https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64  InRelease
+Hit:4 https://deb.debian.org/debian trixie-updates InRelease
+Hit:5 https://deb.debian.org/debian trixie-backports InRelease
+Hit:6 https://deb.debian.org/debian-security trixie-security InRelease
+Hit:8 https://download.docker.com/linux/debian trixie InRelease
+Hit:9 https://packages.cloud.google.com/apt google-compute-engine-trixie-stable InRelease
+Hit:10 https://deb.nodesource.com/node_24.x nodistro InRelease
+Hit:11 https://packages.microsoft.com/repos/azure-cli bookworm InRelease
+Hit:12 https://dlm.mariadb.com/repo/mariadb-server/12.3/repo/debian trixie InRelease
+Hit:13 https://dlm.mariadb.com/repo/maxscale/latest/apt trixie InRelease
+Hit:14 https://packages.cloud.google.com/apt cloud-sdk-trixie InRelease
+Hit:15 https://packages.cloud.google.com/apt google-cloud-ops-agent-trixie-2 InRelease
+Reading package lists...
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Skipping build-essential, it is already installed and upgrade is not set.
+Skipping git, it is already installed and upgrade is not set.
+Skipping curl, it is already installed and upgrade is not set.
+Skipping python3, it is already installed and upgrade is not set.
+Skipping binutils, it is already installed and upgrade is not set.
+Skipping kmod, it is already installed and upgrade is not set.
+Skipping zstd, it is already installed and upgrade is not set.
+Skipping mokutil, it is already installed and upgrade is not set.
+Skipping pciutils, it is already installed and upgrade is not set.
+Skipping psmisc, it is already installed and upgrade is not set.
+Skipping cmake, it is already installed and upgrade is not set.
+Skipping linux-headers-7.1.13+deb13-cloud-amd64, it is already installed and upgrade is not set.
+0 upgraded, 0 newly installed, 0 to remove and 81 not upgraded.
+== stock
+already installed: 615.71.09
+== cuda
+== driver
+info: using existing install for 1.100.0-x86_64-unknown-linux-gnu
+info: the active toolchain `1.100.0-x86_64-unknown-linux-gnu` has been installed
+info: it's active because: overridden by '/home/user/nvdriver-t4/nvdriver/rust-toolchain.toml'
+info: checking for self-update (current version: 1.29.4)
+make -C /home/user/nvdriver-t4/nvdriver/src/nvidia KERNEL_OUTPUT='/usr/src/linux-headers-7.1.13+deb13-cloud-amd64' all
+make[1]: Entering directory '/home/user/nvdriver-t4/nvdriver/src/nvidia'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/home/user/nvdriver-t4/nvdriver/src/nvidia'
+make -C '/usr/src/linux-headers-7.1.13+deb13-cloud-amd64'  KCFLAGS=' -UNV_RS_KERNEL_DIR_245dc70ddd1903e5' M=/home/user/nvdriver-t4/nvdriver/kernel-open modules
+make[1]: Entering directory '/usr/src/linux-headers-7.1.13+deb13-cloud-amd64'
+make[2]: Entering directory '/home/user/nvdriver-t4/nvdriver/kernel-open'
+make[2]: Leaving directory '/home/user/nvdriver-t4/nvdriver/kernel-open'
+make[1]: Leaving directory '/usr/src/linux-headers-7.1.13+deb13-cloud-amd64'
+# Kbuild leaves an old DRM module behind when the new target omits it.
+# Installers detect it by existence. modules.order lists .o or .ko by kernel.
+cd /home/user/nvdriver-t4/nvdriver && \
+	KERNEL_OUTPUT='/usr/src/linux-headers-7.1.13+deb13-cloud-amd64' \
+	python3 tools/check_kernel_module.py
+{"passed": true, "checks": {"data_relocation_targets_resolve_to_instructions": true, "module_present": true, "no_SIMD_x87_registers": true, "no_ARM64_NEON_FP": true, "no_ARM64_x18_clobber_under_scs": true, "no_naked_ret_under_rethunk": true, "no_bare_indirect_branch_under_retpoline": true, "no_unhardened_sls_return": true, "no_Rust_object_calls_to_memcpy_memset_memmove": true, "no_Rust_unwind_sections": true, "bounded_fixed_function_stack": true, "no_dynamic_RSP_subtraction": true, "no_RSP_redzone_reference": true, "endbr64_at_data_relocation_targets": true, "protocol_exports_present": true, "no_unresolved_private_or_Rust_runtime_symbols": true, "no_unsupported_GOT_relocations": true, "distinct_diagnostic_module_name": true, "no_PCI_aliases": true}, "largest_stack": 1024, "functions_without_endbr": 12019, "data_relocations_to_code": 1511, "data_relocation_targets_without_endbr": 0, "data_relocations_with_nonzero_addend": 0, "unresolved_code_targets": 0, "ambiguous_truncated_names": 0, "unattributable_duplicate_names": 2, "ibt_gate_enforced": true, "rust_object_calls_to_memcpy_memset_memmove": []}
+== libs
+== llama
+version: 0.7.0-dev (build 11699, commit 7182ef71e)
+built with GNU 14.2.0 for Linux x86_64
+== models
+/home/user/models/gemma-4-E2B-it-q4_0-exact.gguf: OK
+/home/user/models/gemma-4-E2B-it-qat-assistant-q4_0-exact.gguf: OK

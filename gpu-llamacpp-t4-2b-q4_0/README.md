@@ -23,6 +23,7 @@ All 24 compared replies from nvdriver are identical to NVIDIA's, and the kernel 
 | [`runs/2026-12-31-first-light`](runs/2026-12-31-first-light) | first load, `nvidia-smi`, CUDA check on both drivers |
 | [`runs/2027-01-01-ab`](runs/2027-01-01-ab) | the comparison above, with server logs and clocks |
 | [`runs/2027-01-01-serve`](runs/2027-01-01-serve) | sample replies and memory use on nvdriver |
+| [`runs/2027-01-01-recheck`](runs/2027-01-01-recheck) | the shared `cloud/` scripts on this VM: setup, both drivers, one reply, switch back |
 
 Write-up: [ARTICLE-T4.md](ARTICLE-T4.md). Its derived figures come from [`derived.py`](derived.py).
 `make create` has not been run.

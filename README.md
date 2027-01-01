@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- |
 | [`local-llamacpp-1650ti-2b-q4_0`](local-llamacpp-1650ti-2b-q4_0) | GTX 1650 Ti | laptop | within 5% | [dev.to](https://dev.to/gde/an-open-source-rust-gpu-driver-in-early-alpha-runs-gemma-4-within-5-of-nvidias-2e74) |
 | [`local-llamacpp-3050oem-2b-q4_0`](local-llamacpp-3050oem-2b-q4_0) | RTX 3050 OEM | desktop | level within 0.6% | [guide](https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh), [benchmarks](https://dev.to/gde/a-rust-gpu-driver-against-nvidias-own-gemma-4-on-an-rtx-3050-side-by-side-57lj) |
-| [`gpu-llamacpp-t4-2b-q4_0`](gpu-llamacpp-t4-2b-q4_0) | Tesla T4 | Google Cloud | 0.998x, with the drafter 0.996x | [draft](gpu-llamacpp-t4-2b-q4_0/ARTICLE-T4.md) |
+| [`gpu-llamacpp-t4-2b-q4_0`](gpu-llamacpp-t4-2b-q4_0) | Tesla T4 | Google Cloud | 0.998x, with the drafter 0.996x | [dev.to](https://dev.to/gde/a-rust-gpu-driver-on-a-google-cloud-t4-gemma-4-at-the-speed-of-nvidias-own-2k50) |
 | [`gpu-llamacpp-l4-2b-q4_0`](gpu-llamacpp-l4-2b-q4_0) | L4 | Google Cloud | not run | |
 | [`gpu-llamacpp-g6-2b-q4_0`](gpu-llamacpp-g6-2b-q4_0) | L4 | AWS EC2 G6 | not run | |
 

@@ -1,7 +1,7 @@
 devto-gde = https://dev.to/gde/a-rust-gpu-driver-on-a-google-cloud-t4-gemma-4-at-the-speed-of-nvidias-own-2k50
-medium = PENDING
+medium = https://medium.com/@xbill999/a-rust-gpu-driver-on-a-google-cloud-t4-gemma-4-at-the-speed-of-nvidias-own-67d66b2788f7
 builder = SKIP
-substack = PENDING
-linkedin-article = PENDING
+substack = https://xbill9.substack.com/p/a-rust-gpu-driver-on-a-google-cloud
+linkedin-article = https://www.linkedin.com/pulse/rust-gpu-driver-google-cloud-t4-gemma-4-speed-nvidias-william-mclean-1wkmc/
 repo = https://github.com/xbill9/nvdriver-dev
-linkedin = PENDING
+linkedin = https://www.linkedin.com/feed/update/urn:li:activity:7544783613314260992/

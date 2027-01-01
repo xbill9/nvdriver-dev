@@ -1,0 +1,15 @@
+A Rust GPU Driver on a Google Cloud T4: Gemma 4 at the Speed of NVIDIA's Own
+
+nvdriver, a clean-room Rust kernel driver, runs on a Tesla T4 in a Compute Engine VM and serves Gemma 4 E2B within 0.4% of NVIDIA's driver, with identical replies.
+
+What is in it:
+
+- 🟢 nvdriver v0.5.0 loaded on the T4 and passed the CUDA check with 0 mismatches.
+- 🟢 Gemma 4 E2B served at 125.6 tokens per second with the drafter, against 126.0 on NVIDIA's driver.
+- 🟢 All 24 compared replies from nvdriver were identical to NVIDIA's.
+- 🟢 Switching between the drivers worked both ways without a reboot.
+
+dev.to (Google Developer Experts): https://dev.to/gde/a-rust-gpu-driver-on-a-google-cloud-t4-gemma-4-at-the-speed-of-nvidias-own-2k50
+Medium: https://medium.com/@xbill999/a-rust-gpu-driver-on-a-google-cloud-t4-gemma-4-at-the-speed-of-nvidias-own-67d66b2788f7
+Substack: https://xbill9.substack.com/p/a-rust-gpu-driver-on-a-google-cloud
+GitHub: https://github.com/xbill9/nvdriver-dev

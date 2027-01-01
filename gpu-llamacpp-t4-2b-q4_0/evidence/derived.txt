@@ -13,5 +13,7 @@ drafter gain on the RTX 3050, NVIDIA: 1.37x, nvdriver: 1.37x
 tests started above 50 C: 9 of 12, 51 to 56 C
 prompts whose reply is the same with and without the drafter: 1 of 6, different: 5
 replies identical across all four parts: True ; replies compared per part: 12 (the third repeat of 6 prompts, with and without the drafter), 48 over 4 parts, 24 of them from nvdriver
+reply length, plain: longest 256 tokens in 60 of 72 replies, the others [151]
+reply length, draft: longest 256 tokens in 60 of 72 replies, the others [143]
 llama.cpp build: 58 minutes
 drafted 253, accepted 127, 50%

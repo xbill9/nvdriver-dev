@@ -10,7 +10,7 @@ nvdriver v0.5.0 lists the L4 as wired but untested on a real card. The same chip
 
 | | |
 | --- | --- |
-| VM | `g6.xlarge` in `us-east-1`, 4 vCPUs, 16 GB, L4 included, Debian 13 |
+| VM | `g6.xlarge` in `us-east-2`, 4 vCPUs, 16 GB, L4 included, Debian 13 |
 | Card | NVIDIA L4 (AD104, `10de:27b8`), CUDA `sm_89` |
 | nvdriver | v0.5.0, `9d0dd32c1` |
 | NVIDIA libraries and firmware for nvdriver | 580.178.04: `gsp_ga10x.bin` and four Ada boot files |
@@ -21,6 +21,6 @@ The Ada boot files (`bootloader`, `booter_load`, `booter_unload`, `scrubber`) co
 
 ## Running it
 
-Sign in with `aws login`. `make create` uses the default VPC and makes three things named `nvdriver-g6`: a key pair (private key in `~/.ssh/nvdriver-g6`), a security group that admits SSH from your current address only, and the instance. `make login` adds your new address if it changed.
+Sign in with `aws login`. `make create` uses the default VPC and makes three things named `nvdriver-g6`: a key pair (private key in `~/.ssh/nvdriver-g6`), a security group that admits SSH from your current address only, and the instance. `make login` adds your new address if it changed. If SSH times out, your network may send port 22 out from another address than web traffic: `curl http://portquiz.net:22/` shows it, and `SSH_FROM=a.b.c.d/32 make login` admits it.
 
 The steps are in the [top README](../README.md#running-a-cloud-rig). The same L4 on the other cloud: [`gpu-llamacpp-l4-2b-q4_0`](../gpu-llamacpp-l4-2b-q4_0).

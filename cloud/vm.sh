@@ -48,7 +48,8 @@ aws_() {
   find_id() { ec2 describe-instances --filters "Name=tag:Name,Values=$VM" Name=instance-state-name,Values=pending,running,stopping,stopped --query 'Reservations[].Instances[].InstanceId'; }
   one() { id=$(find_id); [ "$(wc -w <<<"$id")" = 1 ] || die "expected one instance named $VM in $AWS_REGION, found: ${id:-none}"; }
   open_ssh() {  # your address can change between sessions, so login calls this too
-    me=$(curl -fsS https://checkip.amazonaws.com)/32
+    # Some networks send SSH out from another address than web traffic: SSH_FROM=a.b.c.d/32 names it.
+    me=${SSH_FROM:-$(curl -fsS https://checkip.amazonaws.com)/32}
     sg=$(ec2 describe-security-groups --filters "Name=group-name,Values=$VM" --query 'SecurityGroups[].GroupId')
     [ -n "$sg" ] || sg=$(ec2 create-security-group --group-name "$VM" --description "SSH to the $VM rig" --query GroupId)
     [[ " $(ec2 describe-security-groups --group-ids "$sg" --query 'SecurityGroups[].IpPermissions[].IpRanges[].CidrIp' | xargs) " == *" $me "* ]] \
@@ -64,10 +65,17 @@ aws_() {
       ami=$(aws ssm get-parameter --region "$AWS_REGION" --name "$AMI_PARAMETER" --query Parameter.Value --output text)
       root=$(ec2 describe-images --image-ids "$ami" --query 'Images[].RootDeviceName')
       # A shutdown inside the instance (make guard) stops it and does not terminate it.
-      ec2 run-instances --image-id "$ami" --instance-type "$INSTANCE_TYPE" --key-name "$VM" --security-group-ids "$sg" \
-        --instance-initiated-shutdown-behavior stop --metadata-options HttpTokens=required \
-        --block-device-mappings "DeviceName=$root,Ebs={VolumeSize=100,VolumeType=gp3,DeleteOnTermination=true}" \
-        --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$VM}]" --query 'Instances[].InstanceId' ;;
+      # One zone is often out of a GPU type, so each default subnet is tried in turn.
+      local sub err; err=$(mktemp)
+      for sub in $(ec2 describe-subnets --filters Name=default-for-az,Values=true --query 'Subnets[].SubnetId') ''; do
+        ec2 run-instances --image-id "$ami" --instance-type "$INSTANCE_TYPE" --key-name "$VM" --security-group-ids "$sg" ${sub:+--subnet-id "$sub"} \
+          --instance-initiated-shutdown-behavior stop --metadata-options HttpTokens=required \
+          --block-device-mappings "DeviceName=$root,Ebs={VolumeSize=100,VolumeType=gp3,DeleteOnTermination=true}" \
+          --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=$VM}]" --query 'Instances[].[InstanceId,Placement.AvailabilityZone]' 2>"$err" && { rm -f "$err"; return 0; }
+        grep -qE 'InsufficientInstanceCapacity|Unsupported' "$err" || { cat "$err" >&2; rm -f "$err"; return 1; }
+        echo "no $INSTANCE_TYPE in ${sub:-the zone EC2 picks}" >&2
+      done
+      rm -f "$err"; die "no $INSTANCE_TYPE capacity in $AWS_REGION right now" ;;
     start|stop) one; ec2 "$1-instances" --instance-ids "$id" ;;
     status) one; ec2 describe-instances --instance-ids "$id" --query 'Reservations[].Instances[].[Tags[?Key==`Name`]|[0].Value,State.Name,InstanceType,InstanceId,PublicIpAddress]' ;;
     login)

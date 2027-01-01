@@ -62,9 +62,16 @@ class Rig(unittest.TestCase):
     def test_create_on_ec2(self):
         r, log = self.vm("gpu-llamacpp-g6-2b-q4_0", "create", self.AWS); self.assertEqual(r.returncode, 0, r.stderr)
         run = next(x for x in log.splitlines() if "run-instances" in x)
-        for part in ("--region us-east-1", "--image-id ami-1", "--instance-type g6.xlarge", "--security-group-ids sg-1", "--instance-initiated-shutdown-behavior stop", "DeviceName=/dev/xvda"):
+        for part in ("--region us-east-2", "--image-id ami-1", "--instance-type g6.xlarge", "--security-group-ids sg-1", "--instance-initiated-shutdown-behavior stop", "DeviceName=/dev/xvda"):
             self.assertIn(part, run)
         self.assertEqual(re.findall(r"--cidr (\S+)", log), ["192.0.2.7/32"])      # SSH for this address only
+
+    def test_ec2_create_tries_the_next_zone(self):
+        rep = self.AWS + """*describe-subnets*) echo subnet-1 subnet-2;; *subnet-1*) echo InsufficientInstanceCapacity >&2; exit 254;;"""
+        r, log = self.vm("gpu-llamacpp-g6-2b-q4_0", "create", rep); self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(re.findall(r"run-instances.*--subnet-id (\S+)", log), ["subnet-1", "subnet-2"])
+        r, log = self.vm("gpu-llamacpp-g6-2b-q4_0", "create", self.AWS + """*describe-subnets*) echo subnet-1 subnet-2;; *run-instances*) echo UnauthorizedOperation >&2; exit 254;;""")
+        self.assertEqual(r.returncode, 1); self.assertEqual(log.count("run-instances"), 1)     # only a lack of capacity moves on
 
     def test_ec2_create_refuses_a_second_instance(self):
         r, log = self.vm("gpu-llamacpp-g6-2b-q4_0", "create", "*describe-instances*) echo i-1;;")
@@ -74,6 +81,7 @@ class Rig(unittest.TestCase):
         rep = "*PublicIpAddress*) echo 198.51.100.9;; *describe-instances*) echo i-1;; curl*) echo 192.0.2.7;; *IpPermissions*) echo 192.0.2.7/32;; *describe-security-groups*) echo sg-1;;"
         r, log = self.vm("gpu-llamacpp-g6-2b-q4_0", "login", rep); self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("admin@198.51.100.9", log); self.assertNotIn("authorize-security-group-ingress", log)
+        _, log = self.vm("gpu-llamacpp-g6-2b-q4_0", "login", rep, SSH_FROM="203.0.113.5/32"); self.assertIn("--cidr 203.0.113.5/32", log)
         self.assertIn("stop-instances --instance-ids i-1", self.vm("gpu-llamacpp-g6-2b-q4_0", "stop", rep)[1])
 
     def test_push_archive_carries_real_scripts(self):

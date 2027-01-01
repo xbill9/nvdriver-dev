@@ -1,7 +1,8 @@
-"""Figures the article derives from the raw runs:  python3 scripts/derived.py > evidence/derived.txt   (from the repository root)"""
-import json, re, statistics as st
+"""Figures the article derives from the raw runs:  python3 derived.py > evidence/derived.txt   (from this directory)"""
+import json, re, statistics as st, sys
 from datetime import datetime
 from pathlib import Path
+sys.path.insert(0, "scripts")
 from summarize import load
 a = load("runs/2027-01-01-ab"); m = {d: {k: st.mean(x[k] for x in a[d]) for k in ("prompt 512", "generate 128", "server", "server, drafter")} for d in a}
 for k in m["stock"]: print(f"{k}: NVIDIA {m['stock'][k]:.1f}, nvdriver {m['rs'][k]:.1f}, ratio {m['rs'][k]/m['stock'][k]:.3f}, {100*(m['rs'][k]/m['stock'][k]-1):+.1f}%")

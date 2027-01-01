@@ -1,11 +1,12 @@
 #!/bin/bash
-# Hand the T4 to one kernel driver, in the same boot.
+# Hand the card to one kernel driver, in the same boot.
 #   switch.sh stock|rs|status
 # Nothing is installed: a reboot always returns to the VM's own NVIDIA driver.
 set -euo pipefail
 . "$(dirname "$0")/common.sh"
 SERVICES=(nvidia-persistenced google-cloud-ops-agent-opentelemetry-collector)   # both keep the card open
 GPU=$(gpu)
+[ "$(bound)" != nouveau ] || die "nouveau holds the card: reboot once after scripts/setup.sh stock"
 loaded() { [ -d "/sys/module/$1" ]; }
 remove() { for _ in $(seq 20); do loaded "$1" || return 0; sudo rmmod "$1" 2>/dev/null || sleep 1; done; loaded "$1" && die "$1 is still in use"; return 0; }
 free_card() {
@@ -33,7 +34,7 @@ case "${1:-}" in
     for s in "${SERVICES[@]}"; do sudo systemctl start "$s" 2>/dev/null || true; done ;;
   rs)
     [ -f "$SRC/kernel-open/nvidia_rs.ko" ] || die "build first: scripts/setup.sh driver"
-    [ -f "/lib/firmware/nvidia/$NV_LIBS/gsp_tu10x.bin" ] || die "firmware missing: scripts/setup.sh libs"
+    [ -f "/lib/firmware/nvidia/$NV_LIBS/$GSP_FW" ] || die "firmware missing: scripts/setup.sh libs"
     # udev would load the stock driver again as soon as the card is free.
     sudo udevadm settle --timeout=10 || true
     sudo udevadm control --stop-exec-queue; trap 'sudo udevadm control --start-exec-queue' EXIT

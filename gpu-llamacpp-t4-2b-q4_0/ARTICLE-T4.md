@@ -3,7 +3,7 @@ title: "A Rust GPU Driver on a Google Cloud T4: Gemma 4 at the Speed of NVIDIA's
 published: false
 description: "nvdriver, a clean-room Rust kernel driver, runs on a Tesla T4 in a Compute Engine VM and serves Gemma 4 E2B within 0.4% of NVIDIA's driver, with identical replies."
 tags: gemma, googlecloud, rust, nvidia
-cover_image: https://raw.githubusercontent.com/xbill9/nvdriver-t4-gemma4/main/devto-cover.29331edc.jpg
+cover_image: https://raw.githubusercontent.com/xbill9/nvdriver-dev/main/gpu-llamacpp-t4-2b-q4_0/devto-cover.29331edc.jpg
 series: "Gemma 4 on a Rust GPU Driver"
 ---
 
@@ -11,7 +11,7 @@ nvdriver (`nvidia_rs.ko`) is a clean-room, open-source Linux kernel driver for N
 
 This article provides a step by step guide to attaching a T4 to a Compute Engine VM, loading nvdriver on it, serving Gemma 4 E2B with llama.cpp, and comparing the result with NVIDIA's own driver on the same card.
 
-https://github.com/xbill9/nvdriver-t4-gemma4
+https://github.com/xbill9/nvdriver-dev
 
 ---
 
@@ -52,8 +52,8 @@ https://github.com/xbill9/nvdriver-t4-gemma4
 Clone the repository, and set the VM name, zone and machine type in `rig.env`:
 
 ```bash
-git clone https://github.com/xbill9/nvdriver-t4-gemma4
-cd nvdriver-t4-gemma4
+git clone https://github.com/xbill9/nvdriver-dev
+cd nvdriver-dev/gpu-llamacpp-t4-2b-q4_0
 make stop
 make attach
 ```
@@ -284,7 +284,7 @@ The strategy for running an independent GPU driver on a cloud T4 was validated w
 
 #### References
 
-- [nvdriver-t4-gemma4 on GitHub](https://github.com/xbill9/nvdriver-t4-gemma4)
+- [The T4 rig on GitHub](https://github.com/xbill9/nvdriver-dev/tree/main/gpu-llamacpp-t4-2b-q4_0)
 - [Build a Rust GPU Driver and Serve Gemma 4 on an RTX 3050](https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh)
 - [A Rust GPU Driver Against NVIDIA's Own on an RTX 3050](https://dev.to/gde/a-rust-gpu-driver-against-nvidias-own-gemma-4-on-an-rtx-3050-side-by-side-57lj)
 - [nvdriver on GitHub](https://github.com/nvdriver/nvdriver)

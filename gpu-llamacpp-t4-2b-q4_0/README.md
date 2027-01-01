@@ -2,8 +2,8 @@
 
 [nvdriver](https://github.com/nvdriver/nvdriver) (`nvidia_rs.ko`) is a clean-room Rust kernel driver for NVIDIA GPUs. This rig
 loads it on a Tesla T4 in a Compute Engine VM, serves Gemma 4 E2B on it, and compares it with NVIDIA's own driver in the
-same boot. Siblings: [RTX 3050](https://github.com/xbill9/nvdriver-rtx3050-gemma4) and
-[GTX 1650 Ti](https://github.com/xbill9/nvdriver-gtx1650-gemma4).
+same boot. Siblings: [RTX 3050](../local-llamacpp-3050oem-2b-q4_0) and
+[GTX 1650 Ti](../local-llamacpp-1650ti-2b-q4_0).
 
 ## Results, 2027-01-01
 
@@ -24,7 +24,7 @@ All replies are identical between the drivers, and the kernel log shows no GPU e
 | [`runs/2027-01-01-ab`](runs/2027-01-01-ab) | the comparison above, with server logs and clocks |
 | [`runs/2027-01-01-serve`](runs/2027-01-01-serve) | sample replies and memory use on nvdriver |
 
-Write-up: [ARTICLE-T4.md](ARTICLE-T4.md). Its derived figures come from [`scripts/derived.py`](scripts/derived.py).
+Write-up: [ARTICLE-T4.md](ARTICLE-T4.md). Its derived figures come from [`derived.py`](derived.py).
 `make create` has not been run.
 
 ## Configuration
@@ -54,8 +54,8 @@ make remote-ab     # stock, nvdriver, stock, nvdriver; then `make pull` for the 
 make stop
 ```
 
-`setup.sh` installs the CUDA 13.4 compiler from NVIDIA's apt repository, and `switch.sh stock` needs NVIDIA's driver
-installed. A VM from `make create` has neither the repository nor the driver.
+`setup.sh` adds NVIDIA's apt repository if it is missing, installs the CUDA 13.4 compiler, and installs NVIDIA's 615.71.09 driver only on
+a VM that has none. The measured VM already had both.
 
 E2 machines accept neither a GPU nor `onHostMaintenance=TERMINATE`, so `make attach` changes the machine type first.
 

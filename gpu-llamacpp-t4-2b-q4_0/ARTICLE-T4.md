@@ -118,9 +118,16 @@ llama.cpp took about an hour to build on the `n1-standard-2`. A larger N1 machin
 
 #### Step 4 — Load the Rust Driver
 
-On the VM, in `~/rig`:
+Open a shell on the VM over the shared connection:
 
 ```bash
+scripts/vm.sh run
+```
+
+Then, on the VM:
+
+```bash
+cd ~/rig
 scripts/switch.sh rs
 scripts/check.sh
 ```
@@ -155,7 +162,7 @@ llama_server: model loaded
 llama_server: listening on http://127.0.0.1:8099
 ```
 
-From a second shell on the VM:
+From a second shell on the VM, opened the same way:
 
 ```bash
 curl -s http://127.0.0.1:8099/v1/chat/completions -H 'Content-Type: application/json' -d '{
@@ -178,6 +185,8 @@ Gemma 4 uses 2,798 MiB of the card's memory, or 2,878 MiB with the drafter.
 ---
 
 #### Step 6 — Compare the Two Drivers
+
+Stop the server with Ctrl+C first, since the drivers can only be switched while no program is using the card. Then:
 
 ```bash
 scripts/ab.sh

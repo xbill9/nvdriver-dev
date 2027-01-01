@@ -16,7 +16,7 @@ NVIDIA 615.71.09 against nvdriver v0.5.0, same boot, order NVIDIA, nvdriver, NVI
 | server | 106.9 / 106.1 | 106.6 / 106.0 | 0.998 |
 | server, drafter | 126.6 / 125.5 | 125.6 / 125.6 | 0.996 |
 
-All replies are identical between the drivers, and the kernel log shows no GPU errors. `stock` is NVIDIA's driver.
+All 24 compared replies from nvdriver are identical to NVIDIA's, and the kernel log shows no GPU errors. `stock` is NVIDIA's driver.
 
 | run | what |
 | --- | --- |

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>A Rust GPU Driver on Amazon EC2 G6: Gemma 4 at the Speed of NVIDIA's Own</title>
+  <meta name="description" content="nvdriver, a clean-room Rust kernel driver, runs on the NVIDIA L4 in an EC2 g6.xlarge and serves Gemma 4 E2B within 0.5% of NVIDIA&#x27;s driver, with identical replies." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>nvdriver (<code>nvidia_rs.ko</code>) is a clean-room, open-source
+Linux kernel driver for NVIDIA GPUs, written in Rust. This article runs
+it on Amazon EC2, on the NVIDIA L4 in a <code>g6.xlarge</code>
+instance.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/nvdriver-dev/main/gpu-llamacpp-g6-2b-q4_0/medium/img/devto-cover.70b575c9.jpg" alt="A Rust GPU Driver on Amazon EC2 G6: Gemma 4 at the Speed of NVIDIA&#x27;s Own" /></figure>
+<p>This article provides a step by step guide to launching a G6
+instance, loading nvdriver on it, serving Gemma 4 E2B with llama.cpp,
+and comparing the result with NVIDIA's own driver on the same card.</p>
+<p><a
+href="https://github.com/xbill9/nvdriver-dev">https://github.com/xbill9/nvdriver-dev</a></p>
+<hr />
+<h4 id="the-findings">The Findings</h4>
+<p><strong>nvdriver runs on EC2 G6.</strong> Release v0.5.0 starts the
+L4 without changes, runs NVIDIA's own <code>nvidia-smi</code>, and
+passes a CUDA check with 0 wrong results out of 16,777,216.</p>
+<p><strong>It serves Gemma 4 at the same speed as NVIDIA's
+driver.</strong> The server ran within 0.1% without the drafter and
+within 0.5% with it.</p>
+<p><strong>The replies are identical.</strong> All 24 compared replies
+from nvdriver match NVIDIA's: six prompts, with and without the drafter,
+in two runs.</p>
+<hr />
+<h4 id="what-runs-where">What Runs Where?</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-dev/main/gpu-llamacpp-g6-2b-q4_0/medium/img/article-g6-table-1.png"
+alt="Table: Instance, System, GPU, NVIDIA&#39;s driver" /></p>
+<p>AWS lists the instance at $0.8048 per hour on demand in
+<code>us-east-2</code>. The 100 GB disk is billed separately.</p>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>An AWS account with a default VPC, and quota for 4 vCPUs of "Running
+On-Demand G and VT instances"</li>
+<li>The AWS CLI, signed in with <code>aws login</code></li>
+<li><code>git</code>, <code>make</code> and an SSH client on your own
+machine</li>
+</ul>
+<hr />
+<h4 id="step-1-launch-the-instance">Step 1: Launch the Instance</h4>
+<pre class="bash"><code>git clone https://github.com/xbill9/nvdriver-dev
+cd nvdriver-dev/gpu-llamacpp-g6-2b-q4_0
+make create</code></pre>
+<p><code>make create</code> makes three things, all named
+<code>nvdriver-g6</code>: a key pair, a security group that admits SSH
+from your current address only, and the instance. The instance runs
+Debian's own Debian 13 image and requires IMDSv2. The command prints the
+instance id and its zone:</p>
+<pre class="plaintext"><code>i-0123456789abcdef0 us-east-2c</code></pre>
+<p>Region, instance type and disk image are set in
+<code>rig.env</code>.</p>
+<hr />
+<h4 id="tip-one-zone-can-be-out-of-gpus">Tip: One Zone Can Be Out of
+GPUs</h4>
+<p>G6 capacity differs between Availability Zones.
+<code>make create</code> tries the default subnet of each zone in turn,
+and moves on only when EC2 reports a lack of capacity. Any other error
+stops it.</p>
+<hr />
+<h4 id="step-2-log-in-once-and-set-a-time-limit">Step 2: Log In Once and
+Set a Time Limit</h4>
+<pre class="bash"><code>make login
+make guard</code></pre>
+<p><code>make login</code> opens one SSH connection that the other
+commands share for 4 hours. <code>make guard</code> schedules the
+instance to power off after 4 hours. The instance is created with its
+shutdown behavior set to <code>stop</code>, so that power-off stops the
+instance billing and keeps the disk.</p>
+<hr />
+<h4 id="step-3-build-everything">Step 3: Build Everything</h4>
+<pre class="bash"><code>make remote-setup</code></pre>
+<p>This runs <code>setup.sh</code> on the instance, which:</p>
+<ul>
+<li>installs NVIDIA's 615.71.09 driver, used for the comparison</li>
+<li>installs the CUDA 13.4 compiler and builds llama.cpp for the L4
+(<code>sm_89</code>)</li>
+<li>builds <code>nvidia_rs.ko</code> with a Rust toolchain in a folder
+of its own</li>
+<li>unpacks NVIDIA's 580.178.04 libraries beside the installed
+driver</li>
+<li>copies the GSP firmware and four Ada boot files under
+<code>/lib/firmware/nvidia</code></li>
+<li>downloads the two Gemma 4 files and checks their SHA-256</li>
+</ul>
+<hr />
+<h4 id="step-4-load-the-rust-driver">Step 4: Load the Rust Driver</h4>
+<p>Open a shell on the instance over the shared connection:</p>
+<pre class="bash"><code>scripts/vm.sh run</code></pre>
+<p>Then, on the instance:</p>
+<pre class="bash"><code>cd ~/rig
+scripts/switch.sh rs
+scripts/check.sh</code></pre>
+<p><code>switch.sh</code> unloads NVIDIA's modules and loads nvdriver.
+<code>check.sh</code> runs <code>nvidia-smi</code> and a CUDA program
+that verifies every result:</p>
+<pre class="plaintext"><code>0000:31:00.0 driver: nvidia_rs
+driver module: nvidia_rs
+name, driver_version, pstate, clocks.max.sm [MHz], clocks.max.memory [MHz], power.limit [W], memory.total [MiB]
+NVIDIA L4, 580.178.04, P0, 2040 MHz, 6251 MHz, 72.00 W, 23034 MiB
+driver API 13000, NVIDIA L4, 22521 MiB, sm_89
+vadd 16777216 floats: 0.815 ms/launch, 247.2 GB/s effective
+checked 16777216 results, mismatches: 0
+kernel log: no GPU errors</code></pre>
+<p>The version shown is 580.178.04 because those are the libraries
+nvdriver speaks to on this generation of card.</p>
+<hr />
+<h4 id="step-5-serve-gemma-4">Step 5: Serve Gemma 4</h4>
+<pre class="bash"><code>scripts/serve.sh --draft</code></pre>
+<p>The server listens on the instance only, so the security group needs
+no extra port:</p>
+<pre class="plaintext"><code>llama_server: model loaded
+llama_server: listening on http://127.0.0.1:8099</code></pre>
+<p>From a second shell on the instance, opened the same way:</p>
+<pre class="bash"><code>curl -s http://127.0.0.1:8099/v1/chat/completions -H &#39;Content-Type: application/json&#39; -d &#39;{
+  &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;In two sentences, what does a GPU kernel driver do?&quot;}],
+  &quot;max_tokens&quot;: 128, &quot;temperature&quot;: 0}&#39; \
+  | python3 -c &quot;import json,sys; print(json.load(sys.stdin)[&#39;choices&#39;][0][&#39;message&#39;][&#39;content&#39;])&quot;</code></pre>
+<p>Gemma 4 answers:</p>
+<pre class="plaintext"><code>A GPU kernel driver acts as a bridge between the operating system and the graphics processing unit, managing the hardware resources and providing an interface for applications to execute parallel computations. It handles tasks such as memory management, command submission, and synchronization to efficiently utilize the GPU&#39;s processing power for graphics rendering and other parallel workloads.</code></pre>
+<p>With the drafter loaded, the server uses 2,974 MiB of the card's
+23,034 MiB.</p>
+<hr />
+<h4 id="step-6-compare-the-two-drivers">Step 6: Compare the Two
+Drivers</h4>
+<p>Stop the server with Ctrl+C, since the drivers can only be switched
+while no program is using the card. Then:</p>
+<pre class="bash"><code>scripts/ab.sh</code></pre>
+<p>The order is NVIDIA, nvdriver, NVIDIA, nvdriver, in one boot, with
+the same kernel, card, model and llama.cpp programs. The server test
+sends six prompts, one at a time, three times each, for replies of up to
+256 tokens at temperature 0. Its speed is the median per prompt,
+averaged over the six with a geometric mean.</p>
+<p>Average of the two runs per driver, in tokens per second:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-dev/main/gpu-llamacpp-g6-2b-q4_0/medium/img/article-g6-table-2.png"
+alt="Table: NVIDIA 615.71.09, nvdriver v0.5.0, difference" /></p>
+<p>Two runs on the same driver differ by up to 0.9%, so the two drivers
+are level.</p>
+<p>At temperature 0 the same setup should give the same text every time.
+The third reply to each prompt was compared, and all 24 from nvdriver
+match NVIDIA's exactly. The kernel log shows no GPU errors on either
+driver.</p>
+<hr />
+<h4 id="step-7-find-the-limit">Step 7: Find the Limit</h4>
+<p><code>nvidia-smi</code> logged clocks and power once a second through
+each run. These are medians while the card was working:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-dev/main/gpu-llamacpp-g6-2b-q4_0/medium/img/article-g6-table-3.png"
+alt="Table: run, core clock, power, hottest" /></p>
+<p>The L4 is a 72 W card, and it runs at that limit on both drivers.</p>
+<hr />
+<h4 id="tip-compare-replies-only-with-the-same-drafter-setting">Tip:
+Compare Replies Only With the Same Drafter Setting</h4>
+<p>The drafter guesses tokens ahead and the model checks them. On this
+card, all 6 prompts get a different reply with the drafter on than with
+it off. The change is the same on both drivers, so it belongs to the
+llama.cpp and L4 combination.</p>
+<hr />
+<h4 id="step-8-go-back-to-nvidias-driver-and-stop">Step 8: Go Back to
+NVIDIA's Driver and Stop</h4>
+<pre class="bash"><code>scripts/switch.sh stock
+0000:31:00.0 driver: nvidia</code></pre>
+<p>No reboot is needed. nvdriver is never installed, so a reboot also
+returns to NVIDIA's driver. Then copy the results back and stop the
+instance, from your own machine:</p>
+<pre class="bash"><code>make pull
+make stop</code></pre>
+<p>A stopped instance still bills for its disk. Terminate it in the EC2
+console when the work is finished; the disk is deleted with it.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p>An earlier article ran the same llama.cpp commit, model files and
+prompts on a Tesla T4. Speed on nvdriver, in tokens per second:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/nvdriver-dev/main/gpu-llamacpp-g6-2b-q4_0/medium/img/article-g6-table-4.png"
+alt="Table: Tesla T4, 70 W, L4 on G6, 72 W, L4 / T4" /></p>
+<p>The two cards have nearly the same power limit. The drafter helps
+more on the L4, where it raises server speed 1.56x, against 1.18x on the
+T4. The two machines also differ in CPU and kernel.</p>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p>For speed, either one. The two drivers are level on this
+instance.</p>
+<p>NVIDIA's driver is the choice for an instance that has to serve every
+day, because it is the supported one.</p>
+<p>nvdriver suits anyone who wants a GPU driver they can read, build and
+change. A G6 instance is a good place to try it: it costs under a dollar
+an hour, and it can be terminated when the test is done.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to run a Rust GPU driver on Amazon EC2
+G6 and serve Gemma 4 with it. The key to the solution was keeping
+NVIDIA's 580.178.04 libraries and firmware beside the installed driver,
+so that one card could move between both drivers in the same boot. The
+results were:</p>
+<ul>
+<li>nvdriver v0.5.0 loaded on the EC2 L4 without a patch and passed the
+CUDA check with 0 mismatches.</li>
+<li>Gemma 4 E2B served at 214.9 tokens per second with the drafter,
+against 215.9 on NVIDIA's driver.</li>
+<li>All 24 compared replies from nvdriver were identical to
+NVIDIA's.</li>
+<li>Switching between the drivers worked both ways without a
+reboot.</li>
+<li>The drafter changes the text of the replies on the L4, on both
+drivers.</li>
+</ul>
+<p>Scope: one L4 in one <code>g6.xlarge</code> in
+<code>us-east-2</code>, one request at a time, two runs per driver on
+2027-01-01. Long prompts, several requests at once, and hours of
+continuous serving were not tested. The setup parts ran side by side on
+this instance; <code>make remote-setup</code> runs the same parts one
+after another.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a
+href="https://github.com/xbill9/nvdriver-dev/tree/main/gpu-llamacpp-g6-2b-q4_0">The
+G6 rig on GitHub</a></li>
+<li><a
+href="https://dev.to/gde/a-rust-gpu-driver-on-a-google-cloud-t4-gemma-4-at-the-speed-of-nvidias-own-2k50">A
+Rust GPU Driver on a Google Cloud T4</a></li>
+<li><a href="https://github.com/nvdriver/nvdriver">nvdriver on
+GitHub</a></li>
+<li><a href="https://aws.amazon.com/ec2/instance-types/g6/">Amazon EC2
+G6 instances</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf">Exact
+Q4_0 GGUF of Gemma 4 E2B</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-assistant-q4_0-exact-gguf">Exact
+Q4_0 drafter for Gemma 4 E2B</a></li>
+</ul>
+</body>
+</html>

@@ -38,6 +38,10 @@ driver() {
   cd "$SRC"
   git cat-file -e "$NVDRIVER_REF^{commit}" 2>/dev/null || git fetch -q origin "$NVDRIVER_REF"
   git checkout -q "$NVDRIVER_REF"
+  # A rig may need one fix on top of the tag; a tree that already has it is left alone.
+  if [ -n "${NVDRIVER_PATCH:-}" ] && ! git apply --reverse --check "$ROOT/scripts/patches/$NVDRIVER_PATCH" 2>/dev/null; then
+    git apply "$ROOT/scripts/patches/$NVDRIVER_PATCH"
+  fi
   rustup toolchain install
   make -j"$JOBS" modules
   [ "$(modinfo -F vermagic kernel-open/nvidia_rs.ko | cut -d' ' -f1)" = "$(uname -r)" ] || die "nvidia_rs.ko was built for another kernel"

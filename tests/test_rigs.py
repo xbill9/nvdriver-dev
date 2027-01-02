@@ -40,6 +40,18 @@ class Rig(unittest.TestCase):
         self.assertEqual(len(set(vals.values())), 1, vals)
         self.assertEqual(len(next(iter(vals.values())).split()), len(SAME))
 
+    def test_named_patch_exists_and_is_pushed(self):
+        for rig in RIGS:
+            name = sh(rig, '. scripts/common.sh; echo "${NVDRIVER_PATCH:-}"').stdout.strip()
+            self.assertEqual(bool(name), rig == "gpu-llamacpp-l4-2b-q4_0")
+            if name: self.assertIn("+++ b/src/nvidia/kernel/", (R / rig / "scripts/patches" / name).read_text())
+
+    def test_login_through_iap(self):
+        rep = "*) ;;"
+        self.assertIn("--tunnel-through-iap", self.vm("gpu-llamacpp-l4-2b-q4_0", "login", rep)[1])
+        self.assertNotIn("iap", self.vm("gpu-llamacpp-l4-2b-q4_0", "login", rep, IAP="")[1])
+        self.assertNotIn("iap", self.vm("gpu-llamacpp-t4-2b-q4_0", "login", rep)[1])
+
     def test_refuses_to_run_outside_a_rig(self):
         r = subprocess.run([str(R / "cloud/check.sh")], cwd=R, capture_output=True, text=True)
         self.assertEqual(r.returncode, 1); self.assertIn("run this from a rig directory", r.stderr)

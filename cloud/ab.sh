@@ -22,7 +22,8 @@ for d in stock rs stock rs; do
   (
     [ "$d" = stock ] || rs_env
     nvidia-smi --query-gpu=timestamp,pstate,clocks.sm,clocks.mem,power.draw,temperature.gpu --format=csv -l 1 > "$O/clocks.csv" 2>&1 & M=$!
-    trap 'kill $P $M 2>/dev/null || true' EXIT
+    # Wait for the clock logger too: while it lives it holds the card, and the next switch.sh refuses.
+    trap 'kill $P $M 2>/dev/null || true; wait' EXIT
     cool
     "$LLAMA_DIR/build/bin/llama-bench" -m "$MODELS/$MODEL_FILE" -ngl 99 -fa on -ot "$OVERRIDE_TENSORS" -p 512 -n 128 -r 5 -o json > "$O/bench.json" 2> "$O/bench.log"
     serve plain

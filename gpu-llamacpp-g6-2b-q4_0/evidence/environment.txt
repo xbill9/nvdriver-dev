@@ -1,0 +1,9 @@
+Linux ip-172-31-40-229 6.12.123+deb13-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.123-1 (2026-12-29) x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+31:00.0 3D controller [0302]: NVIDIA Corporation AD104GL [L4] [10de:27b8] (rev a1)
+	Subsystem: NVIDIA Corporation Device [10de:16ca]
+	Kernel driver in use: nvidia
+	Kernel modules: nvidia_drm, nvidia
+bash: line 1: modinfo: command not found
+NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  615.71.09  Release Build  (root@ip-172-31-40-229)  Sat Jan  2 01:03:07 UTC 2027
+GCC version:  gcc version 14.2.0 (Debian 14.2.0-19) 

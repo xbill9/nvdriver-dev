@@ -37,7 +37,8 @@ gcp() {
       gcp status ;;
     start|stop) gcloud compute instances "$1" "$VM" "${G[@]}" ;;
     status) get 'name,status,machineType.basename(),scheduling.onHostMaintenance,guestAccelerators[].acceleratorType.basename()' ;;
-    login) gcloud compute ssh "$VM" "${G[@]}" -- "${share[@]}" ;;
+    # IAP=1 goes through Google's tunnel, for a network that admits SSH only from there.
+    login) gcloud compute ssh "$VM" "${G[@]}" ${IAP:+--tunnel-through-iap} -- "${share[@]}" ;;
   esac
 }
 

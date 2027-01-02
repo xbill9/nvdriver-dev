@@ -1,0 +1,20 @@
+nvdriver is a clean-room, open-source Linux kernel driver for NVIDIA GPUs, written in Rust. This article provides a step by step guide to running it on Amazon EC2, on the NVIDIA L4 in a g6.xlarge, and serving Gemma 4 E2B with llama.cpp.
+https://github.com/xbill9/nvdriver-dev
+Release v0.5.0 starts the card as is. Gemma 4 served at 214.9 tokens per second on nvdriver, against 215.9 on NVIDIA's own driver, and all 24 compared replies were identical.
+
+Builder Center Article is here:
+https://builder.aws.com/content/3OKh1ds9CpLFeonVSvnZgZsrIKv/a-rust-gpu-driver-on-amazon-ec2-g6-gemma-4-at-the-speed-of-nvidias-own
+
+Medium is here:
+https://medium.com/@xbill999/a-rust-gpu-driver-on-amazon-ec2-g6-gemma-4-at-the-speed-of-nvidias-own-c8626426e8a1
+
+Substack is here:
+https://xbill9.substack.com/p/a-rust-gpu-driver-on-amazon-ec2-g6
+
+Dev.to is here:
+https://dev.to/aws-builders/a-rust-gpu-driver-on-amazon-ec2-g6-gemma-4-at-the-speed-of-nvidias-own-3obo
+
+Linked In is here:
+https://www.linkedin.com/feed/update/urn:li:activity:7545128846635966464/
+
+#AWS #EC2 #Gemma #Rust

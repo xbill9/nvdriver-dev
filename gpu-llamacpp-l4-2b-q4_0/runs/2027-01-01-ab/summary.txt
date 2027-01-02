@@ -1,0 +1,9 @@
+| tok/s | stock | nvdriver | nvdriver / stock |
+| --- | ---: | ---: | ---: |
+| prompt 512 | 8827.8 / 8699.7 | 8578.8 / 8671.3 | 0.984 |
+| generate 128 | 143.5 / 141.2 | 142.1 / 141.5 | 0.996 |
+| server | 129.5 / 128.5 | 128.5 / 128.3 | 0.995 |
+| server, drafter | 192.7 / 190.9 | 191.5 / 191.0 | 0.997 |
+plain: 12 of 12 nvdriver replies identical to the first stock arm
+draft: 12 of 12 nvdriver replies identical to the first stock arm
+kernel log GPU error lines: stock 0, nvdriver 0

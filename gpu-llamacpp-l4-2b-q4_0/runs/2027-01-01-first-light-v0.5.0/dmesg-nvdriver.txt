@@ -1,0 +1,20 @@
+[  910.208027] nvidia_rs 0000:00:03.0: Rust PCI/DMA preparation complete; runtime engines armed for first open
+[  910.218339] nvidia_rs: /dev/nvidia-rsctl protocol 2 (runtime_engines=1)
+[  914.229200] nvidia_rs 0000:00:03.0: bringup note 47530002 00000005
+[  914.235546] nvidia_rs 0000:00:03.0: bringup note 47530001 00000001
+[  914.242173] nvidia_rs 0000:00:03.0: ga10x: GSP-RM 580 (gsp_abi is for gsp_bringup's path, not this one; driver_version picks 580.178.04 or 580.196.07) 0 0 0 0
+[  914.256500] nvidia_rs 0000:00:03.0: streaming DMA mask raised to 47 bits (DMA leases and the coherent mask stay at 32)
+[  914.267501] nvidia_rs 0000:00:03.0: DMA ownership pins nvidia_rs; unbind this GPU before unloading
+[  914.278475] nvidia_rs 0000:00:03.0: ga10x: GSP-RM release (580.196.07 = 1, else 580.178.04) 0 0 0 0
+[  914.288520] nvidia_rs 0000:00:03.0: ga10x: PMC_BOOT_0, GFW boot, WPR2 hi, GSP debug fuse 194000a1 3ff 0 0
+[  914.633694] nvidia_rs 0000:00:03.0: ga10x: VBIOS: no FWSEC (error) 1 0 0 0
+[  914.640715] nvidia_rs 0000:00:03.0: ga10x: boot failed ffffffffffffffea 0 0 0
+[  914.651112] nvidia_rs 0000:00:03.0: bringup note 47530002 00000005
+[  914.658551] nvidia_rs 0000:00:03.0: bringup note 47530001 00000001
+[  914.667310] nvidia_rs 0000:00:03.0: ga10x: GSP-RM 580 (gsp_abi is for gsp_bringup's path, not this one; driver_version picks 580.178.04 or 580.196.07) 0 0 0 0
+[  914.682330] nvidia_rs 0000:00:03.0: ga10x: GSP-RM release (580.196.07 = 1, else 580.178.04) 0 0 0 0
+[  914.692473] nvidia_rs 0000:00:03.0: ga10x: PMC_BOOT_0, GFW boot, WPR2 hi, GSP debug fuse 194000a1 3ff 0 0
+[  915.032704] nvidia_rs 0000:00:03.0: ga10x: VBIOS: no FWSEC (error) 1 0 0 0
+[  915.039739] nvidia_rs 0000:00:03.0: ga10x: boot failed ffffffffffffffea 0 0 0
+[  915.052074] nvidia_rs: UVM open caller_libcuda=580.178.04 open_module=0
+[  915.059833] nvidia_rs: UVM open caller_libcuda=580.178.04 open_module=0

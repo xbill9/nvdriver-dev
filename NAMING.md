@@ -19,7 +19,7 @@ gpu       - llamacpp - l4       - 2b    - q4_0
 | `local-llamacpp-1650ti-2b-q4_0` | `xbill9/nvdriver-gtx1650-gemma4` | GTX 1650 Ti (TU117), 4 GB | Yoga 9 15IMH5 laptop | measured, published |
 | `local-llamacpp-3050oem-2b-q4_0` | `xbill9/nvdriver-rtx3050-gemma4` | RTX 3050 OEM (GA106), 8 GB | desktop | measured, published |
 | `gpu-llamacpp-t4-2b-q4_0` | `xbill9/nvdriver-t4-gemma4` | Tesla T4 (TU104), 16 GB | Compute Engine `n1-standard-2` | measured |
-| `gpu-llamacpp-l4-2b-q4_0` | added 2027-01-01 | L4 (AD104), 24 GB | Compute Engine `g2-standard-4` | not run |
+| `gpu-llamacpp-l4-2b-q4_0` | added 2027-01-01 | L4 (AD104), 24 GB | Compute Engine `g2-standard-4` | measured |
 | `gpu-llamacpp-g6-2b-q4_0` | added 2027-01-01 | L4 (AD104), 24 GB | EC2 `g6.xlarge` | measured |
 | `gpu-llamacpp-nct4-2b-q4_0` | added 2027-01-01 | Tesla T4 (TU104), 16 GB | Azure `Standard_NC4as_T4_v3` | not run, waiting for quota |
 

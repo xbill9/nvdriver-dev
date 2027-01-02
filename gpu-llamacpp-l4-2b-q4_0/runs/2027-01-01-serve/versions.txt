@@ -1,0 +1,7 @@
+Model name:                              Intel(R) Xeon(R) CPU @ 2.20GHz
+6.12.122+deb13-cloud-amd64
+version: 0.7.0-dev (build 11699, commit 7182ef71e)
+built with GNU 14.2.0 for Linux x86_64
+9d0dd32c1a08968b77a6ede0cebad6ed4d700868
+ src/nvidia/kernel/ga10x_gsp.rs | 24 ++++++++++++++++++++++++
+ 1 file changed, 24 insertions(+)

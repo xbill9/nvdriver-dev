@@ -1,0 +1,9 @@
+Linux nvdriver-l4 6.12.122+deb13-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+00:03.0 3D controller [0302]: NVIDIA Corporation AD104GL [L4] [10de:27b8] (rev a1)
+	Subsystem: NVIDIA Corporation Device [10de:16ee]
+	Kernel driver in use: nvidia
+	Kernel modules: nvidia_drm, nvidia
+/home/xbill/fl.sh: line 2: modinfo: command not found
+NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  615.71.09  Release Build  (root@nvdriver-l4)  Sat Jan  2 01:12:33 UTC 2027
+GCC version:  gcc version 14.2.0 (Debian 14.2.0-19) 

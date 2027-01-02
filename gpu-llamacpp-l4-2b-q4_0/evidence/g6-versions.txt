@@ -1,0 +1,5 @@
+Model name:                              AMD EPYC 7R13 Processor
+6.12.123+deb13-cloud-amd64
+version: 0.7.0-dev (build 11699, commit 7182ef71e)
+built with GNU 14.2.0 for Linux x86_64
+9d0dd32c1a08968b77a6ede0cebad6ed4d700868

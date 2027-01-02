@@ -1,0 +1,42 @@
+diff --git a/src/nvidia/kernel/ga10x_gsp.rs b/src/nvidia/kernel/ga10x_gsp.rs
+index adb7b9c3..4531ed56 100644
+--- a/src/nvidia/kernel/ga10x_gsp.rs
++++ b/src/nvidia/kernel/ga10x_gsp.rs
+@@ -1693,6 +1693,29 @@ impl Ga10xGsp {
+     }
+ 
+     // ---- VBIOS and FWSEC ----
++    /// On an Ada board with an external root of trust the PROM window reads as blank until pre-OS firmware hands the
++    /// EEPROM over. Same exchange as `kbifPreOsGlobalErotGrantRequest_AD102`: `NV_PBUS_SW_SCRATCH(0)` has VALID in
++    /// bit 3, REQUEST in bit 4 and ALLOW in bit 5. Without VALID there is no root of trust and nothing is written.
++    fn erot_eeprom_grant(&mut self) -> Result<(), i32> {
++        const GRANT: u32 = 0x1400;
++        if self.fw_family != GspFirmwareChipFamily::Ad10x {
++            return Ok(());
++        }
++        let before = self.rd(GRANT);
++        if before == u32::MAX || before & (1 << 3) == 0 || before & (1 << 5) != 0 {
++            return Ok(());
++        }
++        self.wr(GRANT, before | 1 << 4);
++        let ok = poll_sleep(4_000_000, || self.rd(GRANT) & (1 << 5) != 0);
++        self.note(
++            b"ERoT EEPROM grant (before, after, allowed)\0",
++            u64::from(before),
++            u64::from(self.rd(GRANT)),
++            u64::from(ok),
++            0,
++        );
++        if ok { Ok(()) } else { Err(ETIMEDOUT) }
++    }
+     #[inline(never)]
+     fn vbios_load(&mut self) -> Result<(), i32> {
+         let p = unsafe { nv_rs_clock_store_alloc(VBIOS_BYTES) }.cast::<u8>();
+@@ -1700,6 +1723,7 @@ impl Ga10xGsp {
+             return Err(ENOMEM);
+         }
+         self.vbios = p;
++        self.erot_eeprom_grant()?;
+         let mut c50 = 0u32;
+         unsafe { nv_rs_ga10x_cfg_read32(self.pci, 0x50, &mut c50) };
+         if c50 & 1 != 0 {

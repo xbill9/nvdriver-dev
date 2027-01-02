@@ -1,0 +1,103 @@
+[  894.738051] NVRM: Failed to read PCI extended capability header at offset 0x100 while searching for NVIDIA DVSEC3, rc 0xffffffea
+[  896.195903] NVRM: loading NVIDIA UNIX Open Kernel Module for x86_64  615.71.09  Release Build  (root@nvdriver-l4)  Sat Jan  2 01:12:33 UTC 2027
+[  910.208027] nvidia_rs 0000:00:03.0: Rust PCI/DMA preparation complete; runtime engines armed for first open
+[  910.218339] nvidia_rs: /dev/nvidia-rsctl protocol 2 (runtime_engines=1)
+[  914.229200] nvidia_rs 0000:00:03.0: bringup note 47530002 00000005
+[  914.235546] nvidia_rs 0000:00:03.0: bringup note 47530001 00000001
+[  914.242173] nvidia_rs 0000:00:03.0: ga10x: GSP-RM 580 (gsp_abi is for gsp_bringup's path, not this one; driver_version picks 580.178.04 or 580.196.07) 0 0 0 0
+[  914.256500] nvidia_rs 0000:00:03.0: streaming DMA mask raised to 47 bits (DMA leases and the coherent mask stay at 32)
+[  914.267501] nvidia_rs 0000:00:03.0: DMA ownership pins nvidia_rs; unbind this GPU before unloading
+[  914.278475] nvidia_rs 0000:00:03.0: ga10x: GSP-RM release (580.196.07 = 1, else 580.178.04) 0 0 0 0
+[  914.288520] nvidia_rs 0000:00:03.0: ga10x: PMC_BOOT_0, GFW boot, WPR2 hi, GSP debug fuse 194000a1 3ff 0 0
+[  914.633694] nvidia_rs 0000:00:03.0: ga10x: VBIOS: no FWSEC (error) 1 0 0 0
+[  914.640715] nvidia_rs 0000:00:03.0: ga10x: boot failed ffffffffffffffea 0 0 0
+[  914.651112] nvidia_rs 0000:00:03.0: bringup note 47530002 00000005
+[  914.658551] nvidia_rs 0000:00:03.0: bringup note 47530001 00000001
+[  914.667310] nvidia_rs 0000:00:03.0: ga10x: GSP-RM 580 (gsp_abi is for gsp_bringup's path, not this one; driver_version picks 580.178.04 or 580.196.07) 0 0 0 0
+[  914.682330] nvidia_rs 0000:00:03.0: ga10x: GSP-RM release (580.196.07 = 1, else 580.178.04) 0 0 0 0
+[  914.692473] nvidia_rs 0000:00:03.0: ga10x: PMC_BOOT_0, GFW boot, WPR2 hi, GSP debug fuse 194000a1 3ff 0 0
+[  915.032704] nvidia_rs 0000:00:03.0: ga10x: VBIOS: no FWSEC (error) 1 0 0 0
+[  915.039739] nvidia_rs 0000:00:03.0: ga10x: boot failed ffffffffffffffea 0 0 0
+[  915.052074] nvidia_rs: UVM open caller_libcuda=580.178.04 open_module=0
+[  915.059833] nvidia_rs: UVM open caller_libcuda=580.178.04 open_module=0
+[  936.516839] nvidia_rs: UVM open caller_libcuda=615.71.09 open_module=0
+[  936.523551] nvidia_rs: UVM open caller_libcuda=615.71.09 open_module=0
+[  936.530529] nvidia_rs 0000:00:03.0: bringup note 47530002 00000005
+[  936.538084] nvidia_rs 0000:00:03.0: bringup note 47530001 00000001
+[  936.546041] nvidia_rs 0000:00:03.0: ga10x: GSP-RM 580 (gsp_abi is for gsp_bringup's path, not this one; driver_version picks 580.178.04 or 580.196.07) 0 0 0 0
+[  936.561953] nvidia_rs 0000:00:03.0: ga10x: GSP-RM release (580.196.07 = 1, else 580.178.04) 0 0 0 0
+[  936.572043] nvidia_rs 0000:00:03.0: ga10x: PMC_BOOT_0, GFW boot, WPR2 hi, GSP debug fuse 194000a1 3ff 0 0
+[  936.907456] nvidia_rs 0000:00:03.0: ga10x: VBIOS: no FWSEC (error) 1 0 0 0
+[  936.914457] nvidia_rs 0000:00:03.0: ga10x: boot failed ffffffffffffffea 0 0 0
+[  936.922677] nvidia_rs 0000:00:03.0: bringup note 47530002 00000005
+[  936.929510] nvidia_rs 0000:00:03.0: bringup note 47530001 00000001
+[  936.936001] nvidia_rs 0000:00:03.0: ga10x: GSP-RM 580 (gsp_abi is for gsp_bringup's path, not this one; driver_version picks 580.178.04 or 580.196.07) 0 0 0 0
+[  936.952095] nvidia_rs 0000:00:03.0: ga10x: GSP-RM release (580.196.07 = 1, else 580.178.04) 0 0 0 0
+[  936.962424] nvidia_rs 0000:00:03.0: ga10x: PMC_BOOT_0, GFW boot, WPR2 hi, GSP debug fuse 194000a1 3ff 0 0
+[  937.298077] nvidia_rs 0000:00:03.0: ga10x: VBIOS: no FWSEC (error) 1 0 0 0
+[  937.305094] nvidia_rs 0000:00:03.0: ga10x: boot failed ffffffffffffffea 0 0 0
+[  937.312902] nvidia_rs: rt CMakeDetermineC[30326] RM_CONTROL cmd=0x205 status=0x1f size=32
+[  937.322282] nvidia_rs: rt CMakeDetermineC[30326] RM_CONTROL cmd=0x216 status=0x1f size=128
+[  993.886391] NVRM: Failed to read PCI extended capability header at offset 0x100 while searching for NVIDIA DVSEC3, rc 0xffffffea
+[  995.633038] NVRM: loading NVIDIA UNIX Open Kernel Module for x86_64  615.71.09  Release Build  (root@nvdriver-l4)  Sat Jan  2 01:12:33 UTC 2027
+[ 1359.842429] NVRM: Failed to read PCI extended capability header at offset 0x100 while searching for NVIDIA DVSEC3, rc 0xffffffea
+[ 1361.597273] NVRM: loading NVIDIA UNIX Open Kernel Module for x86_64  615.71.09  Release Build  (root@nvdriver-l4)  Sat Jan  2 01:12:33 UTC 2027
+[ 1389.987345] nvidia_rs 0000:00:03.0: Rust PCI/DMA preparation complete; runtime engines armed for first open
+[ 1389.997603] nvidia_rs: /dev/nvidia-rsctl protocol 2 (runtime_engines=1)
+[ 1394.582084] nvidia_rs 0000:00:03.0: bringup note 47530002 00000005
+[ 1394.588440] nvidia_rs 0000:00:03.0: bringup note 47530001 00000001
+[ 1394.595023] nvidia_rs 0000:00:03.0: ga10x: GSP-RM 580 (gsp_abi is for gsp_bringup's path, not this one; driver_version picks 580.178.04 or 580.196.07) 0 0 0 0
+[ 1394.614036] nvidia_rs 0000:00:03.0: streaming DMA mask raised to 47 bits (DMA leases and the coherent mask stay at 32)
+[ 1394.625808] nvidia_rs 0000:00:03.0: DMA ownership pins nvidia_rs; unbind this GPU before unloading
+[ 1394.636855] nvidia_rs 0000:00:03.0: ga10x: GSP-RM release (580.196.07 = 1, else 580.178.04) 0 0 0 0
+[ 1394.646854] nvidia_rs 0000:00:03.0: ga10x: PMC_BOOT_0, GFW boot, WPR2 hi, GSP debug fuse 194000a1 3ff 0 0
+[ 1394.695748] nvidia_rs 0000:00:03.0: ga10x: ERoT EEPROM grant (before, after, allowed) c 3c 1 0
+[ 1395.038673] nvidia_rs 0000:00:03.0: ga10x: VBIOS: image0, image 0xe0 at, FWSEC desc, ucode id fc00 24a00 44f54 9
+[ 1395.049906] nvidia_rs 0000:00:03.0: ga10x: FWSEC built (command, cmd buffer at DMEM, IMEM, DMEM) 19 d40 f300 d80
+[ 1395.060283] nvidia_rs 0000:00:03.0: ga10x: ucode signature patched (engine, ucode, index of count) 400 9 1 2
+[ 1395.070321] nvidia_rs 0000:00:03.0: ga10x: sysmem flush buffer programmed (dma, hi, lo) 7fbff000 0 7fbff0 0
+[ 1395.555567] nvidia_rs 0000:00:03.0: ga10x: gsp_ga10x.bin: .fwimage bytes, pages, table pages, signature bytes 4783000 4783 24 1000
+[ 1395.570136] nvidia_rs 0000:00:03.0: ga10x: LibOS args, queues (dma, PTEs, entries) 5b878000 5b900000 81 3f
+[ 1395.581317] nvidia_rs 0000:00:03.0: ga10x: sysinfo (hypervisor, passthru, fhb vid:did, up_aspm_dis) 3 1 80861237 0
+[ 1395.594072] nvidia_rs 0000:00:03.0: ga10x: ACPI sysinfo: primary=0 dod=ffff(n=0) jt=ffff(caps=0) opt=ffff(caps=0)
+[ 1395.606012] nvidia_rs 0000:00:03.0: ga10x: WPR2: start, heap, ELF, FRTS 592e00000 592f00000 59b070000 59f800000
+[ 1395.617669] nvidia_rs 0000:00:03.0: ga10x: pre-GSP tensor speed-select probe (rate, plm, ss0, readout) 2 ffffff8f 242102 0
+[ 1395.630226] nvidia_rs 0000:00:03.0: ga10x: GFW boot complete, GPU clock set (ms, status, GSP CPUCTL, progress) 0 0 10 3ff
+[ 1395.643130] nvidia_rs 0000:00:03.0: ga10x: FWSEC built (command, cmd buffer at DMEM, IMEM, DMEM) 15 d40 f300 d80
+[ 1395.654782] nvidia_rs 0000:00:03.0: ga10x: ucode signature patched (engine, ucode, index of count) 400 9 1 2
+[ 1395.790968] nvidia_rs 0000:00:03.0: ga10x: fwsec-frts (halted, mbox0, mbox1, falcon) 1 0 0 110000
+[ 1395.805943] nvidia_rs 0000:00:03.0: ga10x: fwsec-frts: result, error, WPR2 lo, hi 0 0 59f8000 59f8e00
+[ 1395.968714] nvidia_rs 0000:00:03.0: ga10x: booter-load (halted, mbox0, mbox1, falcon) 1 0 0 840000
+[ 1396.502426] nvidia_rs 0000:00:03.0: ga10x: sequencer: writes, modifies, polls, other 13e 0 6a 4
+[ 1396.540858] nvidia_rs 0000:00:03.0: ga10x: boot msg (function, length, w0, w1) 100c 18 f3d72200 10
+[ 1396.549974] nvidia_rs 0000:00:03.0: ga10x: boot msg (function, length, w0, w1) 100c 20 f3d72200 18
+[ 1396.642724] nvidia_rs 0000:00:03.0: ga10x: GSP-RM up: ms after booter-load, result 401 0 0 0
+[ 1396.652014] nvidia_rs 0000:00:03.0: ga10x: static info: FB length, heap base, limit, BAR1 root 59fa00000 5a40000 58d88ffff 5914ac000
+[ 1396.664108] nvidia_rs 0000:00:03.0: ga10x: static info: internal client, device, subdevice, engineCaps[0] c2000006 abcd0080 abcd2080 18783e02
+[ 1396.677596] nvidia_rs 0000:00:03.0: ga10x: GR0 context buffers: main, PM, patch, FECS event 145000 bf00 5000 10000
+[ 1396.689168] nvidia_rs 0000:00:03.0: ga10x: user register access map (bytes) 80000 0 0 0
+[ 1396.698411] nvidia_rs 0000:00:03.0: ga10x: heap split: user video memory from, to, kernel-side from, to 5a40000 5853fffff 585400000 58d800000
+[ 1396.728509] nvidia_rs 0000:00:03.0: ga10x: BAR1 check: window->BAR1, BAR1->window (want 6a102b1a, 51de0ba1) 6a102b1a 51de0ba1 0 0
+[ 1396.741445] nvidia_rs 0000:00:03.0: ga10x: BAR1 PT pool WC map (floor, bytes, rc, BAR1 offset) 585400000 8400000 0 585400000
+[ 1396.753946] nvidia_rs 0000:00:03.0: ga10x: BAR1 window: VRAM 1:1 (bytes, PD1, PD0, root) 5a0000000 58d7fe000 58d7d1000 5914ac000
+[ 1396.837605] nvidia_rs 0000:00:03.0: ga10x: GR0 global buffers: bundle CB, pagepool, attribute CB, RTV CB 3000 20000 25e9000 80000
+[ 1396.850752] nvidia_rs 0000:00:03.0: ga10x: runlists: GR0, CE2, NVDEC0, NVENC0 0 1 3 4
+[ 1396.862767] nvidia_rs 0000:00:03.0: ga10x: CE class DB (stubbed CE mask, status, error), engineCaps[0] 10 0 0 18783e02
+[ 1396.873988] nvidia_rs 0000:00:03.0: ga10x: runlists COPY0, COPY1, COPY4; copy engines not exposed (mask) 0 0 10 10
+[ 1396.886863] nvidia_rs 0000:00:03.0: ga10x: events: GR0, CE2, CE3 non-stall vectors, leaf registers 0 7 8 2
+[ 1396.897101] nvidia_rs 0000:00:03.0: ga10x: events: GSP, DISP_LOW stall vectors 9b 9a 0 0
+[ 1396.919440] nvidia_rs 0000:00:03.0: ga10x: CE scrubber active (engine, class, chid, token) b c7b5 8 10008
+[ 1396.930484] nvidia_rs 0000:00:03.0: ga10x: CE scrubber: client heap zero queued, allocs wait for its chunks (bytes, chunks, last seq, base) 57f9c0000 16 17 5a40000
+[ 1396.946562] nvidia_rs 0000:00:03.0: ga10x: VBIOS facts: version|OEM<<32, power min|default<<32 mW, max mW|ECC gate<<32 (0 none 1 no 2 yes), P0 MCLK kHz|SKU<<32 795042900 124f800004e20 2000124f8 35393800000000
+[ 1396.967158] nvidia_rs 0000:00:03.0: ga10x: RUSD buffer linked (DMA address, status, default poll interval ms, 620 shadow) 5b8d1000 0 1f4 1
+[ 1396.991993] nvidia_rs: UVM open caller_libcuda=580.178.04 open_module=0
+[ 1397.009847] nvidia_rs: UVM open caller_libcuda=580.178.04 open_module=0
+[ 1397.111309] nvidia_rs: UVM open caller_libcuda=580.178.04 open_module=0
+[ 1397.119001] nvidia_rs: UVM open caller_libcuda=580.178.04 open_module=0
+[ 1397.135949] nvidia_rs: rt python3[34858] RM_CONTROL cmd=0x90e60102 status=0x56 size=8
+[ 1397.154244] nvidia_rs 0000:00:03.0: ga10x: UVM page directory (VA space, root, sysmem, status) 5c000008 58d7cd000 0 0
+[ 1397.215017] nvidia_rs 0000:00:03.0: ga10x: golden: channel (chid, instance, root, status) 1 587ce0000 587ce2000 0
+[ 1397.233815] nvidia_rs 0000:00:03.0: ga10x: golden: promote (buffers, status) 9 0 0 0
+[ 1397.247654] nvidia_rs 0000:00:03.0: ga10x: golden: 3D class (class, status) c997 0 0 0
+[ 1397.289049] nvidia_rs 0000:00:03.0: ga10x: events: on (rc, GPU, TOP_EN) 0 3 5 0
+[ 1397.289055] nvidia_rs 0000:00:03.0: ga10x: events: msi#, top, nleaf 1 5 2 0

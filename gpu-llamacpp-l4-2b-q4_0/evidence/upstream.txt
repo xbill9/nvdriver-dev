@@ -1,0 +1,2 @@
+issue 3765 OPEN by jrzayev 2026-12-27T22:02:42Z: L4 (AD104): VBIOS reads as zero until the eRoT EEPROM grant is requested, "no FWSEC"
+pull request 5508 OPEN 2027-01-01T22:01:39Z: gsp: request AD10x eRoT EEPROM grant before VBIOS PROM reads (#3765)

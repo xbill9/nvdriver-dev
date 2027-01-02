@@ -1,0 +1,4 @@
+1-stock: 73 samples under load, median 1950 MHz core, 6251 MHz memory, 71.8 W, 68 C, max 74 C
+2-rs: 74 samples under load, median 1905 MHz core, 6250 MHz memory, 71.6 W, 72 C, max 79 C
+3-stock: 75 samples under load, median 1905 MHz core, 6251 MHz memory, 71.7 W, 74 C, max 80 C
+4-rs: 74 samples under load, median 1920 MHz core, 6250 MHz memory, 71.6 W, 74 C, max 79 C

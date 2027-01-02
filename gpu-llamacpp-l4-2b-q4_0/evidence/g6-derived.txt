@@ -1,0 +1,15 @@
+prompt 512: NVIDIA 9,190.9, nvdriver 9,154.2, -0.4%; largest gap between two runs on one driver 0.9%
+generate 128: NVIDIA 144.8, nvdriver 144.4, -0.3%; largest gap between two runs on one driver 0.5%
+server: NVIDIA 137.9, nvdriver 137.8, -0.1%; largest gap between two runs on one driver 0.4%
+server, drafter: NVIDIA 215.9, nvdriver 214.9, -0.5%; largest gap between two runs on one driver 0.3%
+gain from the drafter, NVIDIA: 1.57x
+gain from the drafter, nvdriver: 1.56x
+512-token prompt, first repeat: NVIDIA 8,459.7, nvdriver 8,532.2, +0.9%
+512-token prompt, other four repeats: NVIDIA 9,373.7, nvdriver 9,309.7, -0.7%
+nvdriver replies identical to NVIDIA's: 24 of 24
+prompts whose reply changes with the drafter: 6 of 6
+tests started above 50 C: 0 of 12
+against gpu-llamacpp-t4-2b-q4_0, prompt 512, nvdriver: 9,154.2 / 3,527.0 = 2.60x; NVIDIA: 9,190.9 / 3,604.9 = 2.55x
+against gpu-llamacpp-t4-2b-q4_0, generate 128, nvdriver: 144.4 / 115.0 = 1.26x; NVIDIA: 144.8 / 115.7 = 1.25x
+against gpu-llamacpp-t4-2b-q4_0, server, nvdriver: 137.8 / 106.3 = 1.30x; NVIDIA: 137.9 / 106.5 = 1.30x
+against gpu-llamacpp-t4-2b-q4_0, server, drafter, nvdriver: 214.9 / 125.6 = 1.71x; NVIDIA: 215.9 / 126.0 = 1.71x

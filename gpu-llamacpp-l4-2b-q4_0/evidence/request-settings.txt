@@ -1,0 +1,4 @@
+# cloud/bs.py, the serving test
+11:post({"messages": [{"role": "user", "content": "Hello"}], "max_tokens": 16})
+16:        d = post({"messages": [{"role": "user", "content": p}], "max_tokens": 256, "temperature": 0, "cache_prompt": False})
+replies of up to 256 tokens

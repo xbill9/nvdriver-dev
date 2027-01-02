@@ -1,0 +1,4 @@
+machine type: g2-standard-4, 4 vCPUs, 16384 MB memory, nvidia-l4
+disk: 100 GB pd-balanced
+nvdriver tag v0.5.0: 563f5531a332de0b495cd8ed08cb754c2036e05e refs/tags/v0.5.0 9d0dd32c1a08968b77a6ede0cebad6ed4d700868 refs/tags/v0.5.0^{} 
+STOPPING

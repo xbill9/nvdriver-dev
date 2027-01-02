@@ -1,0 +1,7 @@
+driver module: nvidia
+name, driver_version, pstate, clocks.max.sm [MHz], clocks.max.memory [MHz], power.limit [W], memory.total [MiB]
+NVIDIA L4, 615.71.09, P0, 2040 MHz, 6251 MHz, 72.00 W, 23034 MiB
+driver API 13040, NVIDIA L4, 22645 MiB, sm_89
+vadd 16777216 floats: 0.813 ms/launch, 247.7 GB/s effective
+checked 16777216 results, mismatches: 0
+kernel log: no GPU errors

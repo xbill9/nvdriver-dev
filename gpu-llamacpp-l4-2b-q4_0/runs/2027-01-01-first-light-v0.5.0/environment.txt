@@ -1,0 +1,7 @@
+Linux nvdriver-l4 6.12.122+deb13-cloud-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.122-1 (2026-12-15) x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+00:03.0 3D controller [0302]: NVIDIA Corporation AD104GL [L4] [10de:27b8] (rev a1)
+	Subsystem: NVIDIA Corporation Device [10de:16ee]
+	Kernel modules: nvidia_drm, nvidia
+/home/xbill/fl.sh: line 2: modinfo: command not found
+cat: /proc/driver/nvidia/version: No such file or directory

@@ -1,0 +1,6 @@
+[  937.305094] nvidia_rs 0000:00:03.0: ga10x: boot failed ffffffffffffffea 0 0 0
+[ 1394.695748] nvidia_rs 0000:00:03.0: ga10x: ERoT EEPROM grant (before, after, allowed) c 3c 1 0
+[ 1395.038673] nvidia_rs 0000:00:03.0: ga10x: VBIOS: image0, image 0xe0 at, FWSEC desc, ucode id fc00 24a00 44f54 9
+[ 1395.049906] nvidia_rs 0000:00:03.0: ga10x: FWSEC built (command, cmd buffer at DMEM, IMEM, DMEM) 19 d40 f300 d80
+[ 1395.643130] nvidia_rs 0000:00:03.0: ga10x: FWSEC built (command, cmd buffer at DMEM, IMEM, DMEM) 15 d40 f300 d80
+[ 1396.946562] nvidia_rs 0000:00:03.0: ga10x: VBIOS facts: version|OEM<<32, power min|default<<32 mW, max mW|ECC gate<<32 (0 none 1 no 2 yes), P0 MCLK kHz|SKU<<32 7950429

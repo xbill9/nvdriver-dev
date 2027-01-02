@@ -7,7 +7,8 @@ import summarize
 #       rig: (PCI id, sm level, GSP image, Ada boot files, cloud)
 RIGS = {"gpu-llamacpp-t4-2b-q4_0": ("10de:1eb8", "75", "gsp_tu10x.bin", "0", "gcp"),
         "gpu-llamacpp-l4-2b-q4_0": ("10de:27b8", "89", "gsp_ga10x.bin", "1", "gcp"),
-        "gpu-llamacpp-g6-2b-q4_0": ("10de:27b8", "89", "gsp_ga10x.bin", "1", "aws")}
+        "gpu-llamacpp-g6-2b-q4_0": ("10de:27b8", "89", "gsp_ga10x.bin", "1", "aws"),
+        "gpu-llamacpp-nct4-2b-q4_0": ("10de:1eb8", "75", "gsp_tu10x.bin", "0", "azure")}
 SAME = "NVDRIVER_REF NV_LIBS NV_RUN_SHA256 STOCK_DRIVER P2 LLAMA_REF CUDA_PKG MODEL_SHA256 DRAFT_SHA256 OVERRIDE_TENSORS PORT".split()
 
 
@@ -19,7 +20,7 @@ class Rig(unittest.TestCase):
     def vm(self, rig, cmd, replies="", **env):
         """Run scripts/vm.sh with cloud tools that log their arguments. Returns (result, log)."""
         with tempfile.TemporaryDirectory() as t:
-            for tool in ("gcloud", "aws", "ssh", "ssh-keygen", "curl"):
+            for tool in ("gcloud", "aws", "az", "ssh", "ssh-keygen", "curl"):
                 p = Path(t, tool); p.write_text(f'#!/bin/bash\necho "{tool} $*" >> "{t}/log"\ncase "{tool} $*" in\n{replies}\n*) ;; esac\n'); p.chmod(0o755)
             (Path(t) / "log").touch(); (Path(t) / ".ssh").mkdir()
             r = sh(rig, f"scripts/vm.sh {cmd}", PATH=f"{t}:{os.environ['PATH']}", HOME=t, PROJECT="proj", **env)
@@ -95,6 +96,18 @@ class Rig(unittest.TestCase):
         self.assertIn("admin@198.51.100.9", log); self.assertNotIn("authorize-security-group-ingress", log)
         _, log = self.vm("gpu-llamacpp-g6-2b-q4_0", "login", rep, SSH_FROM="203.0.113.5/32"); self.assertIn("--cidr 203.0.113.5/32", log)
         self.assertIn("stop-instances --instance-ids i-1", self.vm("gpu-llamacpp-g6-2b-q4_0", "stop", rep)[1])
+
+    AZ = """*"group exists"*) echo false;; *publicIps*) echo 198.51.100.9;; curl*) echo 192.0.2.7;;"""
+
+    def test_azure_create_guard_and_stop(self):
+        rig = "gpu-llamacpp-nct4-2b-q4_0"
+        r, log = self.vm(rig, "create", self.AZ); self.assertEqual(r.returncode, 0, r.stderr)
+        for part in ("group create -n nvdriver-nct4 -l eastus", "--size Standard_NC4as_T4_v3", "--enable-secure-boot false", "--nsg-rule NONE", "--source-address-prefixes 192.0.2.7/32"):
+            self.assertIn(part, log)
+        r, log = self.vm(rig, "create", '*"group exists"*) echo true;;'); self.assertEqual(r.returncode, 1); self.assertNotIn("vm create", log)
+        self.assertRegex(self.vm(rig, "guard")[1], r"vm auto-shutdown .*--time \d{4}")     # not a shutdown inside the VM: that keeps billing
+        self.assertIn("vm deallocate", self.vm(rig, "stop")[1])
+        self.assertIn("rig@198.51.100.9", self.vm(rig, "login", self.AZ)[1])
 
     def test_push_archive_carries_real_scripts(self):
         for rig in RIGS:

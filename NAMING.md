@@ -8,7 +8,7 @@ gpu       - llamacpp - l4       - 2b    - q4_0
 ```
 
 - **Platform:** `local` is a machine you own, `gpu` is a cloud VM with a GPU, on any cloud.
-- **Hardware:** the card (`1650ti`, `3050oem`, `t4`, `l4`), except on EC2, where it is the instance family (`g6`). So `l4` is the L4 on Google Cloud and `g6` is the L4 on AWS.
+- **Hardware:** the card (`1650ti`, `3050oem`, `t4`, `l4`), except on EC2 and Azure, where it is the instance family (`g6`, `nct4`). So `l4` is the L4 on Google Cloud and `g6` is the L4 on AWS; `t4` is the T4 on Google Cloud and `nct4` is the T4 on Azure (NCasT4_v3).
 - **The driver is not a slot.** Every rig in this tree tests nvdriver against NVIDIA's own driver. `gemma4-dev` has rigs with some of the same names that compare serving setups; those are different rigs. Names are unique within a tree.
 - **The name describes, `rig.env` decides.** Never copy a slot value into a command.
 
@@ -21,6 +21,7 @@ gpu       - llamacpp - l4       - 2b    - q4_0
 | `gpu-llamacpp-t4-2b-q4_0` | `xbill9/nvdriver-t4-gemma4` | Tesla T4 (TU104), 16 GB | Compute Engine `n1-standard-2` | measured |
 | `gpu-llamacpp-l4-2b-q4_0` | added 2027-01-01 | L4 (AD104), 24 GB | Compute Engine `g2-standard-4` | not run |
 | `gpu-llamacpp-g6-2b-q4_0` | added 2027-01-01 | L4 (AD104), 24 GB | EC2 `g6.xlarge` | measured |
+| `gpu-llamacpp-nct4-2b-q4_0` | added 2027-01-01 | Tesla T4 (TU104), 16 GB | Azure `Standard_NC4as_T4_v3` | not run, waiting for quota |
 
 The old repositories stay online under their old names: published articles link to them and load images from them. New work goes here.
 

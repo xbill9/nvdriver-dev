@@ -1,5 +1,5 @@
 #!/bin/bash
-# The cloud side of a rig, on Compute Engine or EC2 (CLOUD in rig.env). Run on your own machine.
+# The cloud side of a rig, on Compute Engine, EC2 or Azure (CLOUD in rig.env). Run on your own machine.
 #   vm.sh create     new Debian 13 VM with the rig's card
 #   vm.sh attach     Compute Engine T4 only: turn an existing, stopped VM into an N1 with one T4
 #   vm.sh start|stop|status
@@ -88,13 +88,43 @@ aws_() {
   esac
 }
 
+# ── Azure: one resource group named $VM holds the VM, its disk, network and address; SSH open to this machine's address only ──
+azure() {
+  local me; az_() { az "$@" --only-show-errors; }
+  open_ssh() {
+    me=${SSH_FROM:-$(curl -fsS https://checkip.amazonaws.com)/32}
+    az_ network nsg rule create -g "$VM" --nsg-name "${VM}NSG" -n ssh --priority 1000 --access Allow --protocol Tcp \
+      --source-address-prefixes "$me" --destination-port-ranges 22 -o none
+  }
+  case $1 in
+    create)
+      [ "$(az_ group exists -n "$VM")" = false ] || die "resource group $VM already exists"
+      [ -f "$SSH_KEY" ] || ssh-keygen -q -t ed25519 -N '' -C "$VM" -f "$SSH_KEY"
+      az_ group create -n "$VM" -l "$LOCATION" -o none
+      # Secure Boot would refuse nvidia_rs.ko, which is not signed.
+      az_ vm create -g "$VM" -n "$VM" --size "$VM_SIZE" --image "$IMAGE" --admin-username rig --ssh-key-values "$SSH_KEY.pub" \
+        --os-disk-size-gb 100 --storage-sku Premium_LRS --security-type TrustedLaunch --enable-secure-boot false --enable-vtpm true \
+        --nsg-rule NONE --public-ip-sku Standard --query '[powerState,location,publicIpAddress]' -o tsv
+      open_ssh ;;
+    start) az_ vm start -g "$VM" -n "$VM" ;;
+    stop) az_ vm deallocate -g "$VM" -n "$VM" ;;        # a VM that is only shut down keeps billing
+    status) az_ vm show -d -g "$VM" -n "$VM" --query '[name,powerState,hardwareProfile.vmSize,publicIps]' -o tsv ;;
+    guard) az_ vm auto-shutdown -g "$VM" -n "$VM" --time "$(date -u -d "+$MAX_MINUTES minutes" +%H%M)" --query '[status,dailyRecurrence.time,timeZoneId]' -o tsv ;;
+    login)
+      open_ssh
+      ssh -i "$SSH_KEY" -o IdentitiesOnly=yes -o HostKeyAlias="$VM" -o StrictHostKeyChecking=accept-new "${share[@]}" "rig@$(az_ vm show -d -g "$VM" -n "$VM" --query publicIps -o tsv)" ;;
+    attach) die "attach is for the Compute Engine T4; here: make create" ;;
+  esac
+}
+
 case "${1:-}" in
-  create|attach|start|stop|status) case $CLOUD in gcp) gcp "$1" ;; aws) aws_ "$1" ;; *) die "unknown CLOUD: $CLOUD" ;; esac ;;
-  login) case $CLOUD in gcp) gcp login ;; aws) aws_ login ;; esac; up; echo "connected" ;;
+  create|attach|start|stop|status) case $CLOUD in gcp) gcp "$1" ;; aws) aws_ "$1" ;; azure) azure "$1" ;; *) die "unknown CLOUD: $CLOUD" ;; esac ;;
+  login) case $CLOUD in gcp) gcp login ;; aws) aws_ login ;; azure) azure login ;; esac; up; echo "connected" ;;
   run) shift; up; ssh -S "$SOCK" rig "$@" ;;
   # -h: scripts is a link to ../cloud here and must be a directory on the VM.
   push) up; tar -C "$ROOT" --exclude=.git --exclude=runs --exclude=__pycache__ -hcz . | ssh -S "$SOCK" rig 'mkdir -p ~/rig && tar -xz -C ~/rig' ;;
   pull) up; mkdir -p "$ROOT/runs"; ssh -S "$SOCK" rig 'tar -C ~/rig -cz runs' | tar -xz -C "$ROOT" ;;
-  guard) up; ssh -S "$SOCK" rig "for _ in \$(seq 60); do sudo shutdown -h +$MAX_MINUTES && exit; echo 'waiting: a package upgrade blocks shutdown'; sleep 10; done; exit 1" ;;
+  guard) if [ "$CLOUD" = azure ]; then azure guard; exit; fi   # a shutdown inside an Azure VM would leave it billing
+    up; ssh -S "$SOCK" rig "for _ in \$(seq 60); do sudo shutdown -h +$MAX_MINUTES && exit; echo 'waiting: a package upgrade blocks shutdown'; sleep 10; done; exit 1" ;;
   *) sed -n '2,10p' "$0"; exit 2 ;;
 esac

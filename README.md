@@ -9,8 +9,9 @@
 | [`gpu-llamacpp-t4-2b-q4_0`](gpu-llamacpp-t4-2b-q4_0) | Tesla T4 | Google Cloud | 0.998x, with the drafter 0.996x | [dev.to](https://dev.to/gde/a-rust-gpu-driver-on-a-google-cloud-t4-gemma-4-at-the-speed-of-nvidias-own-2k50) |
 | [`gpu-llamacpp-l4-2b-q4_0`](gpu-llamacpp-l4-2b-q4_0) | L4 | Google Cloud | not run | |
 | [`gpu-llamacpp-g6-2b-q4_0`](gpu-llamacpp-g6-2b-q4_0) | L4 | AWS EC2 G6 | 0.999x, with the drafter 0.995x | |
+| [`gpu-llamacpp-nct4-2b-q4_0`](gpu-llamacpp-nct4-2b-q4_0) | Tesla T4 | Azure NCasT4_v3 | not run | |
 
-Driver versions and llama.cpp settings differ between the two local rigs and the cloud rigs; each README lists its own. The three cloud rigs share one configuration apart from the card and the VM.
+Driver versions and llama.cpp settings differ between the two local rigs and the cloud rigs; each README lists its own. The four cloud rigs share one configuration apart from the card and the VM.
 
 [NAMING.md](NAMING.md) explains the directory names and how to add a rig.
 

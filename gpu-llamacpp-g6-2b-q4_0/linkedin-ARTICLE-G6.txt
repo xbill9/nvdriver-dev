@@ -1,0 +1,16 @@
+A Rust GPU Driver on Amazon EC2 G6: Gemma 4 at the Speed of NVIDIA's Own
+
+nvdriver, a clean-room Rust kernel driver, runs on the NVIDIA L4 in an EC2 g6.xlarge and serves Gemma 4 E2B within 0.5% of NVIDIA's driver, with identical replies.
+
+What is in it:
+
+- nvdriver v0.5.0 loaded on the EC2 L4 without a patch and passed the CUDA check with 0 mismatches.
+- Gemma 4 E2B served at 214.9 tokens per second with the drafter, against 215.9 on NVIDIA's driver.
+- All 24 compared replies from nvdriver were identical to NVIDIA's.
+- Switching between the drivers worked both ways without a reboot.
+
+dev.to (AWS Community Builders): https://dev.to/aws-builders/a-rust-gpu-driver-on-amazon-ec2-g6-gemma-4-at-the-speed-of-nvidias-own-3obo
+AWS Builder Center: https://builder.aws.com/content/3OKh1ds9CpLFeonVSvnZgZsrIKv/a-rust-gpu-driver-on-amazon-ec2-g6-gemma-4-at-the-speed-of-nvidias-own
+Medium: https://medium.com/@xbill999/a-rust-gpu-driver-on-amazon-ec2-g6-gemma-4-at-the-speed-of-nvidias-own-c8626426e8a1
+Substack: https://xbill9.substack.com/p/a-rust-gpu-driver-on-amazon-ec2-g6
+GitHub: https://github.com/xbill9/nvdriver-dev

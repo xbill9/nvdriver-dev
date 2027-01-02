@@ -1,0 +1,7 @@
+devto-aws = https://dev.to/aws-builders/a-rust-gpu-driver-on-amazon-ec2-g6-gemma-4-at-the-speed-of-nvidias-own-3obo
+builder = https://builder.aws.com/content/3OKh1ds9CpLFeonVSvnZgZsrIKv/a-rust-gpu-driver-on-amazon-ec2-g6-gemma-4-at-the-speed-of-nvidias-own
+medium = https://medium.com/@xbill999/a-rust-gpu-driver-on-amazon-ec2-g6-gemma-4-at-the-speed-of-nvidias-own-c8626426e8a1
+substack = PENDING
+linkedin-article = https://www.linkedin.com/pulse/rust-gpu-driver-amazon-ec2-g6-gemma-4-speed-nvidias-own-mclean-6nyvc/
+repo = https://github.com/xbill9/nvdriver-dev
+linkedin = PENDING
